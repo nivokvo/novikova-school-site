@@ -21,7 +21,7 @@ const EASE='cubic-bezier(.16,1,.3,1)';
 function shut(d){const ac=d.querySelector('.ac'),h=ac.offsetHeight;d.classList.add('closing');ac.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:rm?1:380,easing:'cubic-bezier(.65,0,.35,1)'}).onfinish=()=>{d.open=false;d.classList.remove('closing');ST&&ST.refresh()}}
 function tog(d){if(d.classList.contains('closing'))return;if(d.open){shut(d);return}
  d.open=true;const ac=d.querySelector('.ac');ac.animate([{height:'0px',opacity:0},{height:ac.scrollHeight+'px',opacity:1}],{duration:rm?1:560,easing:EASE}).onfinish=()=>ST&&ST.refresh();
- const sr=d.getBoundingClientRect();if(sr.top<80)scrollBy({top:sr.top-96,behavior:rm?'auto':'smooth'});
+ const fix=()=>{const sr=d.getBoundingClientRect();if(sr.top<80)scrollBy({top:sr.top-96,behavior:'auto'})};fix();setTimeout(fix,600);
  if(d.dataset.g!=='faq')$$('details.row[data-g="'+d.dataset.g+'"][open]').forEach(o=>o!==d&&shut(o))}
 $$('details.row').forEach(d=>{const s=d.querySelector('summary'),ac=document.createElement('div');ac.className='ac';[...d.children].filter(x=>x!==s).forEach(x=>ac.append(x));d.append(ac);s.addEventListener('click',e=>{e.preventDefault();tog(d)})});
 /* tariffs select */
@@ -61,7 +61,7 @@ $$('#film,.rvl').forEach(fm=>{let dn=false,sx=0,sl=0,mv=0;
 /* gallery filter */
 const gal=$('#gal'),gs=$$('.g',gal),LIM=16;let f='all',all=false;
 const more=$('#more');
-function paint(){let n=0,tot=0;gs.forEach(g=>{const ok=f==='all'||g.dataset.c===f;if(ok)tot++;const show=ok&&(all||n<LIM);if(show)n++;g.hidden=!show});more.hidden=all||tot<=LIM;more.textContent='Показать все '+tot;
+function paint(){let n=0,tot=0;gs.forEach(g=>{const ok=f==='all'||g.dataset.c===f;if(ok)tot++;const show=ok&&(all||n<LIM);if(show)n++;g.hidden=!show});more.hidden=all||tot<=LIM;more.closest('.more').hidden=more.hidden;more.textContent='Показать все '+tot;
  if(G&&!rm){const fresh=gs.filter(g=>!g.hidden&&!g.dataset.seen);fresh.forEach(g=>g.dataset.seen='1');if(fresh.length)G.fromTo(fresh,{opacity:0},{opacity:1,duration:.2,ease:'power1.out',overwrite:true})}ST&&ST.refresh()}
 const cnt={};gs.forEach(g=>cnt[g.dataset.c]=(cnt[g.dataset.c]||0)+1);$$('#fl button').forEach(bt=>{const sp=bt.querySelector('sup');if(sp&&bt.dataset.f!=='all')sp.textContent=cnt[bt.dataset.f]||0;const sp0=bt.querySelector('sup');if(sp0&&bt.dataset.f==='all')sp0.textContent=gs.length});
 $$('#fl button').forEach(bt=>bt.onclick=()=>{f=bt.dataset.f;$$('#fl button').forEach(x=>x.setAttribute('aria-pressed',x===bt));paint()});
