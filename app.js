@@ -35,7 +35,7 @@ mn.addEventListener('click',e=>{if(e.target.closest('a'))closeM()});
 /* hero arch + word morph */
 const hi=$$('#arch img');let hn=0,hz=1;
 if(!rm){
- if(hi.length>1)setInterval(()=>{if(document.hidden)return;hn=(hn+1)%hi.length;const n=hi[hn];n.style.zIndex=++hz;n.classList.add('on')},4600);
+ if(hi.length>1)setInterval(()=>{if(document.hidden)return;const c=hi[hn];hn=(hn+1)%hi.length;const n=hi[hn];n.style.zIndex=++hz;n.classList.add('on');c.classList.add('prev');setTimeout(()=>{c.classList.remove('on','prev');c.style.zIndex=0},1100)},4600);
  const a=$('.mw .a'),b=$('.mw .b');
  if(G&&a&&b){const tl=G.timeline({repeat:-1,repeatDelay:2.4,delay:1.6});
   tl.to(a,{filter:'blur(10px)',opacity:0,duration:.55,ease:'power2.inOut'}).to(b,{filter:'blur(0px)',opacity:1,duration:.6,ease:'power2.inOut'},'<.06').to(b,{filter:'blur(10px)',opacity:0,duration:.55,ease:'power2.inOut'},'+=3').to(a,{filter:'blur(0px)',opacity:1,duration:.6,ease:'power2.inOut'},'<.06')}
