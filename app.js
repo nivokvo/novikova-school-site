@@ -12,7 +12,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 /* header + sticky bar */
 const hd=$('#hd'),sb=$('#sb'),hero=$('.hero'),tar=$('#tariffs');let sol=false,tk=0;
 const inT=()=>{const r=tar.getBoundingClientRect();return r.top<innerHeight*.6&&r.bottom>0};
-const onS=()=>{tk=0;const y=scrollY;if((y>12)!==sol){sol=y>12;hd.classList.toggle('solid',sol)}
+const ft=$('footer');
+const onS=()=>{tk=0;const y=scrollY;if((y>12)!==sol){sol=y>12;hd.classList.toggle('solid',sol)}hd.classList.toggle('hd-dark',y>12&&ft.getBoundingClientRect().top<64)
  sb.classList.toggle('on',y>hero.offsetHeight*.7&&!(innerHeight+y>document.body.scrollHeight-innerHeight*.8)&&!inT())};
 addEventListener('scroll',()=>{tk||(tk=requestAnimationFrame(onS))},{passive:true});onS();
 /* accordion */
