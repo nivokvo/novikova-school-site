@@ -8,7 +8,7 @@
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:auto;scroll-padding-top:76px;-webkit-text-size-adjust:100%}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}
-body{background:var(--paper);color:var(--ink);font:400 clamp(15.5px,1.05vw + 11px,18px)/1.6 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{padding-bottom:0;background:var(--paper);color:var(--ink);font:400 clamp(15.5px,1.05vw + 11px,18px)/1.6 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--olive);color:#fff}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:4px}
 img{display:block;max-width:100%;height:auto}
@@ -355,3 +355,5 @@ h2 i{white-space:nowrap}@media(min-width:900px){.hidx{max-width:540px}}
 .q .qres{font:500 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--red);border:1px solid rgba(168,39,31,.4);padding:6px 8px;border-radius:2px}
 @media(min-width:800px){.qs{grid-template-columns:1fr 1fr;gap:16px}}
 .vipmark{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-7deg);font:400 clamp(48px,5vw,64px)/1 var(--hand);color:#ffd6c2;opacity:.9;pointer-events:none}
+
+@media(max-width:759px){body{padding-bottom:76px}.stats span{opacity:1}}
