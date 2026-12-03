@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nivokvo.github.io/novikova-school-site/sitemap.xml

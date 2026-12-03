@@ -1,5 +1,6 @@
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+if(location.search.indexOf('dev')>-1)document.documentElement.classList.add('dev');
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const G=window.gsap,ST=window.ScrollTrigger,L=window.Lenis;

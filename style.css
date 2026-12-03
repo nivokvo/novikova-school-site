@@ -203,6 +203,7 @@ ol.steps{list-style:none;padding:0;display:grid;gap:0;counter-reset:s}
 .tf:not(.mid) .btn{background:#fff;color:var(--ink)}.tf:not(.mid) .btn:hover{background:var(--red);color:#fff}
 .tf .lk{text-align:center;font-size:14px;opacity:.8}
 .badge{position:absolute;top:-13px;left:16px;background:var(--paper);color:var(--red);font:400 20px/1 var(--hand);padding:8px 14px 9px;border-radius:2px;transform:rotate(-1.6deg);box-shadow:0 10px 22px -12px rgba(0,0,0,.55);border:1px solid rgba(28,26,22,.10);z-index:2}
+.note{display:none}html.dev .note{display:block}
 .skip{position:absolute;left:-9999px;top:0;z-index:200;background:var(--ink);color:#fff;padding:12px 18px;border-radius:0 0 8px 0}
 .skip:focus{left:0}
 .pay{margin-top:26px;font-size:15px;max-width:70ch;opacity:.92}
