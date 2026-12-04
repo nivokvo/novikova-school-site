@@ -22,7 +22,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
 const sb=$('#sb'),hero=$('.hero'),tar=$('#tariffs'),ft=$('footer'),darkS=$$('.res,.tr,footer,.strip');const capb=$('#capb');let lastY=scrollY,tk=0,lastEdge=null;
 const onS=()=>{tk=0;const y=scrollY,vh=innerHeight,hb=bar.offsetHeight;
  hd.classList.toggle('solid',y>12);
- const dy=y-lastY;if(innerWidth<1000&&!mn.classList.contains('on')){if(dy>6&&y>vh*.7)hd.classList.add('up');else if(dy<-6||y<vh*.3)hd.classList.remove('up')}else hd.classList.remove('up');lastY=y;
+ const dy=y-lastY;if(innerWidth<1000&&!mn.classList.contains('on')){if(dy>6&&y>vh*.7)hd.classList.add('up');else if(dy<-6||y<vh*.3)hd.classList.remove('up')}else hd.classList.remove('up');lastY=y;if(y+vh>=root.scrollHeight-220)hd.classList.remove('up');
  const rs=[...darkS].map(s=>s.getBoundingClientRect()),at=py=>rs.some(r=>r.top<=py&&r.bottom>py);
  hd.classList.toggle('dark',at(hd.classList.contains('up')?3:hb));
  // Safari 26 красит панели цветом фиксированной полосы у края, иначе фоном страницы: держим оба. Конец страницы всегда тёмный (футер)
