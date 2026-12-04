@@ -12,18 +12,21 @@ const goal=g=>{try{YM&&window.ym&&ym(YM,'reachGoal',g)}catch(e){}};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-goal]');g&&goal(g.dataset.goal)},true);
 /* smooth scroll (только мышь/тачпад) */
 let lenis=null;
-if(L&&!rm&&fine)lenis=new L({lerp:.1,smoothWheel:true,prevent:n=>!!(n.closest&&n.closest('.film,.rq-list,#lb,.mnav'))});
+if(L&&!rm&&fine)lenis=new L({lerp:.1,smoothWheel:true,prevent:n=>!!(n.closest&&n.closest('.film,.rq-list,#lb,.mnav,.strip,.aud-l,.pd'))});
 if(G&&ST){G.registerPlugin(ST);if(lenis){lenis.on('scroll',ST.update);G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0)}}
 else if(lenis){const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf)}
 const hd=$('#hd'),bar=$('#hd .bar');
 const go=el=>{if(typeof el==='string')el=$(el);if(!el)return;const off=-(bar.offsetHeight+16);if(lenis)lenis.scrollTo(el,{offset:off,duration:1.2});else scrollTo({top:el.getBoundingClientRect().top+scrollY+off,behavior:rm?'auto':'smooth'})};
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');if(h.length<2)return;const el=$(h);if(!el)return;e.preventDefault();if(a.dataset.pick)pick(a.dataset.pick,a.dataset.m);closeM();go(el);if(h==='#main')el.focus({preventScroll:true})});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');if(h.length<2)return;const el=$(h);if(!el)return;e.preventDefault();if(a.dataset.pick)pick(a.dataset.pick,a.dataset.m);closeM();if(h==='#pay'){openPay();return}go(el);if(h==='#main')el.focus({preventScroll:true})});
 /* header: стекло, тёмный режим над тёмными секциями, прячется при скролле вниз на телефоне; липкая кнопка */
-const sb=$('#sb'),hero=$('.hero'),tar=$('#tariffs'),ft=$('footer'),darkS=$$('.res,.tr,footer');let lastY=scrollY,tk=0;
+const sb=$('#sb'),hero=$('.hero'),tar=$('#tariffs'),ft=$('footer'),darkS=$$('.res,.tr,footer,.strip');let lastY=scrollY,tk=0,lastEdge=null;
 const onS=()=>{tk=0;const y=scrollY,vh=innerHeight,hb=bar.offsetHeight;
  hd.classList.toggle('solid',y>12);
  let dark=false;for(const s of darkS){const r=s.getBoundingClientRect();if(r.top<hb&&r.bottom>hb){dark=true;break}}
  hd.classList.toggle('dark',dark);
+ // Safari 26 красит нижнюю панель цветом фона страницы: подстраиваем под секцию у нижнего края
+ let edge='';const bt=vh-1;for(const s of darkS){const r=s.getBoundingClientRect();if(r.top<bt&&r.bottom>=bt){edge='#16130f';break}}
+ if(edge!==lastEdge){root.style.backgroundColor=document.body.style.backgroundColor=edge;lastEdge=edge}
  const dy=y-lastY;if(innerWidth<1000&&!mn.classList.contains('on')){if(dy>6&&y>vh*.7)hd.classList.add('up');else if(dy<-6||y<vh*.3)hd.classList.remove('up')}else hd.classList.remove('up');lastY=y;
  const tr=tar.getBoundingClientRect(),inT=tr.top<vh*.85&&tr.bottom>vh*.25;
  const on=y>hero.offsetHeight*.75&&!inT&&ft.getBoundingClientRect().top>vh;
@@ -64,8 +67,34 @@ pf.addEventListener('submit',e=>{e.preventDefault();pf.classList.add('tried');co
  const dl=$('#poks');dl.textContent='';rows.forEach(([k,v])=>{const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;dl.append(a,b)});
  $('#pml').href='mailto:tinovikovaschool@gmail.com?subject='+encodeURIComponent('Заявка на курс: '+t.dataset.name)+'&body='+encodeURIComponent(txt);
  $('#ptg').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>{$('#pcp').textContent='Текст заявки скопирован: вставьте его в чат.'}).catch(()=>{})};
- pf.hidden=true;pok.hidden=false;pok.focus({preventScroll:true});go('#pay');goal('lead_form')});
-$('#pback').onclick=()=>{pok.hidden=true;pf.hidden=false;$('#pcp').textContent='';go('#pay')};
+ pf.hidden=true;pok.hidden=false;pok.focus({preventScroll:true});pd.scrollTo({top:0,behavior:rm?'auto':'smooth'});goal('lead_form')});
+$('#pback').onclick=()=>{pok.hidden=true;pf.hidden=false;$('#pcp').textContent='';pd.scrollTo({top:0})};
+/* окно записи */
+const pd=$('#pay');let pdPrev=null;
+function openPay(){if(pd.open)return;pdPrev=document.activeElement;pd.showModal();pd.scrollTop=0;root.style.overflow='hidden';lenis&&lenis.stop();goal('pay_open')}
+function closePay(){if(!pd.open||pd.classList.contains('out'))return;const end=()=>{pd.classList.remove('out');pd.close()};if(rm){end();return}pd.classList.add('out');const f=e=>{if(e.target!==pd)return;pd.removeEventListener('animationend',f);end()};pd.addEventListener('animationend',f)}
+pd.addEventListener('close',()=>{root.style.overflow='';lenis&&lenis.start();pdPrev&&pdPrev.focus&&pdPrev.focus({preventScroll:true})});
+pd.addEventListener('cancel',e=>{e.preventDefault();closePay()});
+pd.addEventListener('click',e=>{if(e.target===pd)closePay()});
+$('.pdx',pd).onclick=closePay;
+/* кому подойдёт: вкладки с фото, сами листаются по полоске */
+const aud=$('#aud');
+if(aud){const tabs=$$('[role=tab]',aud),pans=$$('.ap',aud),rail=$('.aud-l',aud),stage=$('.aud-s',aud);let ai=0,vis=false,hov=false;
+ const st=()=>aud.classList.toggle('paused',!vis||hov);
+ const sel=(i,focus)=>{ai=(i+tabs.length)%tabs.length;tabs.forEach((t,k)=>{const on=k===ai;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;pans[k].classList.toggle('on',on);pans[k].setAttribute('aria-hidden',!on)});
+  if(focus)tabs[ai].focus({preventScroll:true});
+  if(rail.scrollWidth>rail.clientWidth+2)rail.scrollTo({left:tabs[ai].offsetLeft-(rail.clientWidth-tabs[ai].offsetWidth)/2,behavior:rm?'auto':'smooth'})};
+ tabs.forEach((t,k)=>t.onclick=()=>sel(k));
+ aud.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d&&e.target.closest('[role=tab]')){e.preventDefault();sel(ai+d,true)}});
+ aud.addEventListener('animationend',e=>{if(e.animationName==='fillx')sel(ai+1)});
+ if(fine){aud.addEventListener('pointerenter',()=>{hov=true;st()});aud.addEventListener('pointerleave',()=>{hov=false;st()})}
+ new IntersectionObserver(([en])=>{vis=en.isIntersecting;st()},{threshold:.35}).observe(aud);st();
+ let sx=0,sy=0;stage.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+ stage.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))sel(ai+(dx<0?1:-1))},{passive:true});
+ stage.addEventListener('click',e=>{if(!fine)return;const r=stage.getBoundingClientRect();sel(ai+(e.clientX-r.left>r.width/2?1:-1))})}
+/* рукописное «фотографии» по ширине обычного, чтобы не было дырки перед «на» */
+const fitB=()=>{const a=$('.mw .a'),b=$('.mw .b');if(!a||!b)return;b.style.fontSize='';const r=a.getBoundingClientRect().width/b.getBoundingClientRect().width;if(r>0&&isFinite(r))b.style.fontSize=Math.min(1.4,.92*r).toFixed(3)+'em'};
+document.fonts.ready.then(fitB);addEventListener('resize',fitB);
 /* hero: смена фото в арке + морф слова */
 const hi=$$('#arch img');let hn=0,hz=1;
 if(!rm){
@@ -108,7 +137,7 @@ $$('#film').forEach(fm=>{let dn=false,sx=0,sl=0,mv=0;
  addEventListener('pointerup',()=>{dn=false;setTimeout(()=>fm.classList.remove('drag'),0)});
  fm.addEventListener('click',e=>{if(mv>5){e.stopPropagation();e.preventDefault();mv=0}},true)});
 /* галерея: фильтр и «показать все» */
-const gal=$('#gal'),gs=$$('.g',gal),more=$('#more'),LIM=innerWidth<760?10:16;let f='all',all=false;
+const gal=$('#gal'),gs=$$('.g',gal),more=$('#more'),LIM=innerWidth<760?10:innerWidth<1100?15:16;let f='all',all=false;
 function paintG(){let n=0,tot=0;gs.forEach(g=>{const ok=f==='all'||g.dataset.c===f;if(ok)tot++;const show=ok&&(all||n<LIM);if(show)n++;g.hidden=!show});more.closest('.more').hidden=all||tot<=LIM;more.textContent='Показать все '+tot;ST&&ST.refresh()}
 $$('#fl button').forEach(bt=>bt.onclick=()=>{f=bt.dataset.f;$$('#fl button').forEach(x=>x.setAttribute('aria-pressed',x===bt));paintG()});
 more.onclick=()=>{all=true;paintG()};paintG();
