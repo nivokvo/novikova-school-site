@@ -19,19 +19,21 @@ const hd=$('#hd'),bar=$('#hd .bar');
 const go=el=>{if(typeof el==='string')el=$(el);if(!el)return;const off=-(bar.offsetHeight+16);if(lenis)lenis.scrollTo(el,{offset:off,duration:1.2});else scrollTo({top:el.getBoundingClientRect().top+scrollY+off,behavior:rm?'auto':'smooth'})};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');if(h.length<2)return;const el=$(h);if(!el)return;e.preventDefault();if(a.dataset.pick)pick(a.dataset.pick,a.dataset.m);closeM();if(h==='#pay'){openPay();return}go(el);if(h==='#main')el.focus({preventScroll:true})});
 /* header: стекло, тёмный режим над тёмными секциями, прячется при скролле вниз на телефоне; липкая кнопка */
-const sb=$('#sb'),hero=$('.hero'),tar=$('#tariffs'),ft=$('footer'),darkS=$$('.res,.tr,footer,.strip');let lastY=scrollY,tk=0,lastEdge=null;
+const sb=$('#sb'),hero=$('.hero'),tar=$('#tariffs'),ft=$('footer'),darkS=$$('.res,.tr,footer,.strip');const capb=$('#capb');let lastY=scrollY,tk=0,lastEdge=null;
 const onS=()=>{tk=0;const y=scrollY,vh=innerHeight,hb=bar.offsetHeight;
  hd.classList.toggle('solid',y>12);
- let dark=false;for(const s of darkS){const r=s.getBoundingClientRect();if(r.top<hb&&r.bottom>hb){dark=true;break}}
- hd.classList.toggle('dark',dark);
- // Safari 26 красит нижнюю панель цветом фона страницы: подстраиваем под секцию у нижнего края
- let edge='';const bt=vh-1;for(const s of darkS){const r=s.getBoundingClientRect();if(r.top<bt&&r.bottom>=bt){edge='#16130f';break}}
- if(edge!==lastEdge){root.style.backgroundColor=document.body.style.backgroundColor=edge;lastEdge=edge}
  const dy=y-lastY;if(innerWidth<1000&&!mn.classList.contains('on')){if(dy>6&&y>vh*.7)hd.classList.add('up');else if(dy<-6||y<vh*.3)hd.classList.remove('up')}else hd.classList.remove('up');lastY=y;
+ const rs=[...darkS].map(s=>s.getBoundingClientRect()),at=py=>rs.some(r=>r.top<=py&&r.bottom>py);
+ hd.classList.toggle('dark',at(hd.classList.contains('up')?3:hb));
+ // Safari 26 красит панели цветом фиксированной полосы у края, иначе фоном страницы: держим оба. Конец страницы всегда тёмный (футер)
+ const edge=y+vh>=root.scrollHeight-80||at(vh-2)||at(vh-70)?'#16130f':'';
+ if(edge!==lastEdge){root.style.backgroundColor=document.body.style.backgroundColor=edge;capb.style.backgroundColor=edge||'#f1ece3';lastEdge=edge}
  const tr=tar.getBoundingClientRect(),inT=tr.top<vh*.85&&tr.bottom>vh*.25;
  const on=y>hero.offsetHeight*.75&&!inT&&ft.getBoundingClientRect().top>vh;
  if(on!==sb.classList.contains('on')){sb.classList.toggle('on',on);document.body.classList.toggle('sb-on',on)}};
 addEventListener('scroll',()=>{tk||(tk=requestAnimationFrame(onS))},{passive:true});
+// панель Safari сворачивается без события scroll: пересчитываем и на resize
+const kick=()=>{tk||(tk=requestAnimationFrame(onS))};['resize','scrollend','pageshow'].forEach(e=>addEventListener(e,kick));window.visualViewport&&visualViewport.addEventListener('resize',kick);
 /* menu */
 const mn=$('#mn'),bgb=$('#bg'),mainEl=$('main');mn.inert=true;let fPrev=null;
 function openM(){fPrev=document.activeElement;mn.inert=false;[mainEl,ft,hd].forEach(x=>x.inert=true);mn.classList.add('on');bgb.setAttribute('aria-expanded','true');root.style.overflow='hidden';lenis&&lenis.stop();setTimeout(()=>mn.focus({preventScroll:true}),60)}
