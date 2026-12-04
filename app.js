@@ -40,11 +40,13 @@ bgb.onclick=openM;$('#mx').onclick=closeM;addEventListener('keydown',e=>{if(e.ke
 onS();
 /* accordion: соседний модуль закрывается, открытый остаётся на месте */
 const EASE='cubic-bezier(.16,1,.3,1)';
-const keep=(el,ms)=>{const t0=el.getBoundingClientRect().top,end=performance.now()+ms;const f=()=>{const d=el.getBoundingClientRect().top-t0;if(Math.abs(d)>.5){if(lenis)lenis.scrollTo(lenis.scroll+d,{immediate:true,force:true});else scrollBy(0,d)}if(performance.now()<end)requestAnimationFrame(f)};requestAnimationFrame(f)};
 function shut(d){const ac=d.querySelector('.ac'),h=ac.offsetHeight;d.classList.add('closing');ac.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:rm?1:380,easing:'cubic-bezier(.65,0,.35,1)'}).onfinish=()=>{d.open=false;d.classList.remove('closing');ST&&ST.refresh()}}
 function tog(d){if(d.classList.contains('closing'))return;if(d.open){shut(d);return}
  const s=d.querySelector('summary'),others=d.dataset.g==='faq'?[]:$$('details.row[data-g="'+d.dataset.g+'"][open]').filter(o=>o!==d);
- if(others.length)keep(s,rm?60:640);others.forEach(shut);
+ const up=others.filter(o=>o.compareDocumentPosition(d)&4);
+ // открытый модуль выше схлопываем сразу и держим нажатый на месте: без рывков от двух анимаций
+ if(up.length){const t0=s.getBoundingClientRect().top;up.forEach(o=>{o.querySelector('.ac').getAnimations().forEach(a=>a.cancel());o.open=false;o.classList.remove('closing')});const dy=s.getBoundingClientRect().top-t0;if(dy){if(lenis)lenis.scrollTo(lenis.scroll+dy,{immediate:true,force:true});else scrollTo(0,scrollY+dy)}}
+ others.filter(o=>!up.includes(o)).forEach(shut);
  d.open=true;const ac=d.querySelector('.ac');ac.animate([{height:'0px',opacity:0},{height:ac.scrollHeight+'px',opacity:1}],{duration:rm?1:560,easing:EASE}).onfinish=()=>{ST&&ST.refresh();if(s.getBoundingClientRect().top<bar.offsetHeight)go(s)}}
 $$('details.row').forEach(d=>{const s=d.querySelector('summary'),ac=document.createElement('div');ac.className='ac';[...d.children].filter(x=>x!==s).forEach(x=>ac.append(x));d.append(ac);s.addEventListener('click',e=>{e.preventDefault();tog(d)})});
 /* тарифы + форма записи (заглушка оплаты) */
@@ -138,9 +140,28 @@ $$('#film').forEach(fm=>{let dn=false,sx=0,sl=0,mv=0;
  fm.addEventListener('click',e=>{if(mv>5){e.stopPropagation();e.preventDefault();mv=0}},true)});
 /* галерея: фильтр и «показать все» */
 const gal=$('#gal'),gs=$$('.g',gal),more=$('#more'),LIM=innerWidth<760?10:innerWidth<1100?15:16;let f='all',all=false;
-function paintG(){let n=0,tot=0;gs.forEach(g=>{const ok=f==='all'||g.dataset.c===f;if(ok)tot++;const show=ok&&(all||n<LIM);if(show)n++;g.hidden=!show});more.closest('.more').hidden=all||tot<=LIM;more.textContent='Показать все '+tot;ST&&ST.refresh()}
+function lay(){if(!gal.offsetWidth)return;const cs=getComputedStyle(gal),pl=parseFloat(cs.paddingLeft),W=gal.clientWidth-pl-parseFloat(cs.paddingRight),n=W<700?2:W<1000?3:4,gp=W<700?10:14,cw=(W-gp*(n-1))/n,cols=Array.from({length:n},()=>({h:0,a:[]}));
+ gs.forEach(g=>{if(g.hidden)return;const im=$('img',g),r=+im.getAttribute('height')/+im.getAttribute('width')||1.25,c=cols.reduce((m,x)=>x.h<m.h?x:m);c.a.push([g,cw*r]);c.h+=cw*r+gp});
+ const H=Math.max(...cols.map(c=>c.h-gp));let mx=0;
+ // низ выравниваем лёгким докадрированием, но не больше чем на 30%
+ cols.forEach((c,i)=>{const sum=c.a.reduce((t,x)=>t+x[1],0),k=sum?Math.min(1.3,(sum+H-(c.h-gp))/sum):1;let y=0;c.a.forEach(([g,hh])=>{hh*=k;g.style.cssText='width:'+cw+'px;height:'+hh+'px;transform:translate('+(pl+i*(cw+gp))+'px,'+y+'px)';y+=hh+gp});mx=Math.max(mx,y-gp)});
+ gal.style.height=Math.max(0,mx)+'px';requestAnimationFrame(()=>gal.classList.add('lay'))}
+let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;lay();ST&&ST.refresh()}});
+function paintG(){let n=0,tot=0;gs.forEach(g=>{const ok=f==='all'||g.dataset.c===f;if(ok)tot++;const show=ok&&(all||n<LIM);if(show)n++;g.hidden=!show});more.closest('.more').hidden=all||tot<=LIM;more.textContent='Показать все '+tot;lay();ST&&ST.refresh()}
 $$('#fl button').forEach(bt=>bt.onclick=()=>{f=bt.dataset.f;$$('#fl button').forEach(x=>x.setAttribute('aria-pressed',x===bt));paintG()});
 more.onclick=()=>{all=true;paintG()};paintG();
+/* отзывы на компе: три колонки, карточка встаёт в самую короткую, без дыр */
+const rl=$('.rq-list'),rqs=$$('.rq',rl);
+function layR(){if(innerWidth<1000){if(rl.classList.contains('mz')){rl.classList.remove('mz');rl.style.height='';rqs.forEach(c=>c.style.cssText='')}return}
+ rl.classList.add('mz');const cs=getComputedStyle(rl),pl=parseFloat(cs.paddingLeft),pt=parseFloat(cs.paddingTop),W=rl.clientWidth-pl-parseFloat(cs.paddingRight),gx=40,gy=56,cw=(W-gx*2)/3,hs=[0,60,0];
+ rqs.forEach(c=>c.style.width=cw+'px');
+ // 7 карточек: перебираем все 3^7 раскладок по колонкам (порядок внутри колонки как в разметке), берём самую ровную по низу
+ const hh=rqs.map(c=>c.offsetHeight+gy),N=rqs.length;let best=null,bd=1/0;
+ for(let m=0;m<3**N;m++){const s=hs.slice();let x=m;const a=[];for(let k=0;k<N;k++){a.push(x%3);s[x%3]+=hh[k];x=(x/3)|0}const d=Math.max(...s)-Math.min(...s);if(d<bd){bd=d;best=a}}
+ const fin=hs.slice();best.forEach((i,k)=>fin[i]+=hh[k]);const top=Math.max(...fin),sh=fin.map(v=>(top-v)/2);// короткую колонку сдвигаем к середине, чтобы разница была сверху и снизу поровну
+ rqs.forEach((c,k)=>{const i=best[k];c.style.transform='translate('+(pl+i*(cw+gx))+'px,'+(pt+hs[i]+sh[i])+'px)';hs[i]+=hh[k]});
+ rl.style.height=(pt+Math.max(...hs)-gy+parseFloat(cs.paddingBottom))+'px';ST&&ST.refresh()}
+layR();document.fonts.ready.then(layR);addEventListener('resize',layR);
 /* лайтбокс: фото вырастает из превью */
 const lb=$('#lb'),li=$('#lbi'),lc=$('#lbc');let list=[],ix=0,cur=null,busy=false;
 const th=el=>$('img',el);
