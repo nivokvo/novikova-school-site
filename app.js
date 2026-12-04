@@ -24,7 +24,7 @@ const onS=()=>{tk=0;const y=scrollY,vh=innerHeight,hb=bar.offsetHeight;
  hd.classList.toggle('solid',y>12);
  const dy=y-lastY;if(innerWidth<1000&&!mn.classList.contains('on')){if(dy>6&&y>vh*.7)hd.classList.add('up');else if(dy<-6||y<vh*.3)hd.classList.remove('up')}else hd.classList.remove('up');lastY=y;if(y+vh>=root.scrollHeight-220)hd.classList.remove('up');
  const rs=[...darkS].map(s=>s.getBoundingClientRect()),at=py=>rs.some(r=>r.top<=py&&r.bottom>py);
- hd.classList.toggle('dark',at(hd.classList.contains('up')?3:hb));
+ hd.classList.toggle('dark',at(hd.classList.contains('up')&&!hd.classList.contains('pin')?3:hb));
  // Safari 26 красит панели цветом фиксированной полосы у края, иначе фоном страницы: держим оба. Конец страницы всегда тёмный (футер)
  const edge=y+vh>=root.scrollHeight-80||at(vh-2)||at(vh-70)?'#16130f':'';
  if(edge!==lastEdge){root.style.backgroundColor=document.body.style.backgroundColor=edge;capb.style.backgroundColor=edge||'#f1ece3';lastEdge=edge}
@@ -34,6 +34,8 @@ const onS=()=>{tk=0;const y=scrollY,vh=innerHeight,hb=bar.offsetHeight;
 addEventListener('scroll',()=>{tk||(tk=requestAnimationFrame(onS))},{passive:true});
 // панель Safari сворачивается без события scroll: пересчитываем и на resize
 const kick=()=>{tk||(tk=requestAnimationFrame(onS))};['resize','scrollend','pageshow'].forEach(e=>addEventListener(e,kick));window.visualViewport&&visualViewport.addEventListener('resize',kick);
+// футер на экране: шапка закреплена, резкий свайп её не спрячет
+new IntersectionObserver(e=>{hd.classList.toggle('pin',e[0].isIntersecting);kick()}).observe($('footer'));
 /* menu */
 const mn=$('#mn'),bgb=$('#bg'),mainEl=$('main');mn.inert=true;let fPrev=null;
 function openM(){fPrev=document.activeElement;mn.inert=false;[mainEl,ft,hd].forEach(x=>x.inert=true);mn.classList.add('on');bgb.setAttribute('aria-expanded','true');root.style.overflow='hidden';lenis&&lenis.stop();setTimeout(()=>mn.focus({preventScroll:true}),60)}
