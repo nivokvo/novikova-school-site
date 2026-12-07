@@ -12,7 +12,10 @@ const goal=g=>{try{YM&&window.ym&&ym(YM,'reachGoal',g)}catch(e){}};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-goal]');g&&goal(g.dataset.goal)},true);
 /* smooth scroll (только мышь/тачпад) */
 let lenis=null;
-if(L&&!rm&&fine)lenis=new L({lerp:.1,smoothWheel:true,prevent:n=>!!(n.closest&&n.closest('.film,.rq-list,#lb,.mnav,.strip,.aud-l,.pd'))});
+// ленты в prevent не держим: на компе они не скроллятся, и колесо над ними уходило в обычный скролл мимо Lenis — страница дёргалась.
+// Отдаём ленте только горизонтальный жест и только если ей есть куда листать
+const hx=t=>{const e=t&&t.closest&&t.closest('.film,.strip,.rq-list,.aud-l');return!!e&&e.scrollWidth>e.clientWidth+1};
+if(L&&!rm&&fine)lenis=new L({lerp:.1,smoothWheel:true,prevent:n=>!!(n.closest&&n.closest('#lb,.mnav,.pd')),virtualScroll:({deltaX,deltaY,event})=>!(Math.abs(deltaX)>Math.abs(deltaY)&&hx(event.target))});
 if(G&&ST){G.registerPlugin(ST);if(lenis){lenis.on('scroll',ST.update);G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0)}}
 else if(lenis){const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf)}
 const hd=$('#hd'),bar=$('#hd .bar');
@@ -39,17 +42,17 @@ function openM(){fPrev=document.activeElement;mn.inert=false;[mainEl,ft,hd].forE
 function closeM(){if(!mn.classList.contains('on'))return;mn.classList.remove('on');mn.inert=true;[mainEl,ft,hd].forEach(x=>x.inert=false);bgb.setAttribute('aria-expanded','false');root.style.overflow='';lenis&&lenis.start();(fPrev&&fPrev!==document.body?fPrev:bgb).focus({preventScroll:true})}
 bgb.onclick=openM;$('#mx').onclick=closeM;addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 onS();
-/* accordion: соседний модуль закрывается, открытый остаётся на месте */
+/* accordion: соседний модуль закрывается плавно одновременно с открытием, страницу не двигаем; ушёл нажатый под шапку — плавно доводим к нему */
 const EASE='cubic-bezier(.16,1,.3,1)';
-function shut(d){const ac=d.querySelector('.ac'),h=ac.offsetHeight;d.classList.add('closing');ac.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:rm?1:380,easing:'cubic-bezier(.65,0,.35,1)'}).onfinish=()=>{d.open=false;d.classList.remove('closing');ST&&ST.refresh()}}
+const rf=()=>{clearTimeout(rf.t);rf.t=setTimeout(()=>ST&&ST.refresh(),150)};
+function shut(d){const ac=d.querySelector('.ac'),h=ac.offsetHeight;d.classList.add('closing');ac.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:rm?1:460,easing:'cubic-bezier(.65,0,.35,1)'}).onfinish=()=>{d.open=false;d.classList.remove('closing');rf()}}
 function tog(d){if(d.classList.contains('closing'))return;if(d.open){shut(d);return}
- const s=d.querySelector('summary'),others=d.dataset.g==='faq'?[]:$$('details.row[data-g="'+d.dataset.g+'"][open]').filter(o=>o!==d);
- const up=others.filter(o=>o.compareDocumentPosition(d)&4);
- // открытый модуль выше схлопываем сразу и держим нажатый на месте: без рывков от двух анимаций
- if(up.length){const t0=s.getBoundingClientRect().top;up.forEach(o=>{o.querySelector('.ac').getAnimations().forEach(a=>a.cancel());o.open=false;o.classList.remove('closing')});const dy=s.getBoundingClientRect().top-t0;if(dy){if(lenis)lenis.scrollTo(lenis.scroll+dy,{immediate:true,force:true});else scrollTo(0,scrollY+dy)}}
- others.filter(o=>!up.includes(o)).forEach(shut);
- d.open=true;const ac=d.querySelector('.ac');ac.animate([{height:'0px',opacity:0},{height:ac.scrollHeight+'px',opacity:1}],{duration:rm?1:560,easing:EASE}).onfinish=()=>{ST&&ST.refresh();if(s.getBoundingClientRect().top<bar.offsetHeight)go(s)}}
+ const s=d.querySelector('summary');
+ if(d.dataset.g!=='faq')$$('details.row[data-g="'+d.dataset.g+'"][open]').forEach(o=>{if(o!==d&&!o.classList.contains('closing'))shut(o)});
+ d.open=true;const ac=d.querySelector('.ac');ac.animate([{height:'0px',opacity:0},{height:ac.scrollHeight+'px',opacity:1}],{duration:rm?1:520,easing:EASE}).onfinish=()=>{rf();if(s.getBoundingClientRect().top<bar.offsetHeight)go(s)}}
 $$('details.row').forEach(d=>{const s=d.querySelector('summary'),ac=document.createElement('div');ac.className='ac';[...d.children].filter(x=>x!==s).forEach(x=>ac.append(x));d.append(ac);s.addEventListener('click',e=>{e.preventDefault();tog(d)})});
+// фото модулей грузим заранее, пока программа подъезжает: иначе картинка декодируется прямо во время раскрытия и анимация лагает
+const prg=$('#program');if(prg){const pio=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;pio.disconnect();$$('.mp img',prg).forEach(im=>{im.loading='eager';im.decode&&im.decode().catch(()=>{})})},{rootMargin:'800px 0px'});pio.observe(prg)}
 /* тарифы + форма записи (заглушка оплаты) */
 const pf=$('#pf'),pmn=$('#pmn'),pok=$('#pok');
 const MN={card:'Оплата картой Visa, Mastercard или Белкарт на защищённой странице bePaid.',erip:'Счёт ЕРИП придёт на почту, оплатить можно в интернет-банке.',bank:'Для граждан РБ: до 4 месяцев без первого взноса, процентов и переплат.'};
