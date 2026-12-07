@@ -399,6 +399,29 @@ main{background:var(--paper) url(img/grain2.png)}
 /* модуль программы: фото по высоте списка, без пустоты при 3 уроках (на телефоне фото сверху, как было) */
 @media(min-width:600px){.row .bd{align-items:stretch}.mp{position:relative;min-height:clamp(230px,19vw,290px)}.mp img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}}
 @media(max-width:899px){.tfs{gap:30px}}
+/* тарифы: списки серифом с галочками, как у VIP; кнопки крупнее; «пять мест» печатью, как на первом экране */
+.tf .in{padding:6px 20px}
+.tf .in ul{gap:0}
+.tf .in li{grid-template-columns:20px 1fr;gap:12px;padding:11px 0;font:400 clamp(19px,1.45vw,21px)/1.3 var(--serif);letter-spacing:.005em;border-top:1px solid rgba(241,236,227,.14)}
+.tf .in li:first-child{border-top:0}
+.tf .in li::before{width:11px;height:6px;border-radius:0;background:none;border:solid var(--peach);border-width:0 0 1.6px 1.6px;rotate:-45deg;opacity:1;margin:.42em 0 0 2px}
+.tf.sel .in li{border-top-color:rgba(28,26,22,.1)}.tf.sel .in li:first-child{border-top:0}
+.tf.sel .in li::before{border-color:var(--red)}
+.tf .btn{min-height:64px;font:500 clamp(22px,1.7vw,24px)/1 var(--serif);letter-spacing:.01em}
+.tf.vip .in li{display:grid;font:400 clamp(20px,1.6vw,23px)/1.3 var(--serif)}
+.tf.vip .in li::before{display:block;border-color:var(--peach)}
+.tf.vip .btn,.tf.vip.sel .btn{background:var(--peach);color:var(--ink)}
+.tf.vip .lk{font:italic 400 21px/1.2 var(--serif);opacity:1;color:#f1ece3;text-decoration:underline;text-decoration-color:rgba(255,214,194,.6);text-decoration-thickness:1px;text-underline-offset:6px}
+@media(hover:hover) and (pointer:fine){.tf.vip .lk:hover{color:var(--peach);text-decoration-color:var(--peach)}}
+.vt{top:16px;left:auto;right:16px;width:92px;height:92px;border-radius:50%;background:#f1ece3 url(img/grain2.png);color:var(--ink);font:inherit}
+.vt .ring{transform-box:view-box;transform-origin:60px 60px;animation:spin 24s linear infinite}
+.vt textPath{font:italic 400 15px var(--serif);letter-spacing:.06em;fill:currentColor}
+.vt .n{font:300 46px var(--serif);fill:var(--red)}
+.tf .in ul.no{display:none}
+@media(max-width:899px){.tf.vip .in li{padding:8px 0}.tf.vip .btn{min-height:58px}}
+/* комп: у «Без обратной связи» под списком то, чего нет в тарифе, приглушённо — вместо пустоты */
+@media(min-width:900px){.tf .in ul.no{display:grid;border-top:1px solid rgba(241,236,227,.14)}.tf .no li{color:rgba(241,236,227,.5)}.tf .no li::before{width:10px;height:0;border-width:0 0 1.4px;border-color:rgba(241,236,227,.5);rotate:0deg;margin-top:.68em}.tf.sel .in ul.no{border-top-color:rgba(28,26,22,.1)}.tf.sel .no li{color:rgba(28,26,22,.42)}.tf.sel .no li::before{border-color:rgba(28,26,22,.42)}}
+@media(min-width:900px){.vt{top:36px;right:44px;left:auto;width:132px;height:132px}.tf.vip .btn{flex:0 0 calc(50% - 28px);min-width:0;margin-top:22px}.tf.vip .lk{margin-top:22px}}
 @media(prefers-reduced-motion:no-preference){.js .fr .ph.dev{clip-path:inset(10% 0 0 0 round 3px)}.js .fr .ph.dev.in{clip-path:inset(0 round 3px)}}
 @media(min-width:900px){.aud{align-items:start}}
 
