@@ -415,6 +415,9 @@ main{background:var(--paper) url(img/grain2.png)}
 @media(hover:hover) and (pointer:fine){.tf.vip .lk:hover{color:var(--peach);text-decoration-color:var(--peach)}}
 /* телефон: текст в карточках тарифов на шаг меньше */
 @media(max-width:599px){.tf .in li{font-size:17px}.tf.vip .in li{font-size:18px}.tfs .tf:not(.vip) h3{font-size:34px}}
+/* телефон: айфон рисует Cormorant жирнее, чем мак со сглаживанием antialiased, поэтому в тарифах начертание на шаг светлее */
+@media(max-width:599px){.tfs .tf .in li{font-weight:300}.tfs .tf.vip .in li{font-size:17px}.tfs .tf .btn{font-size:19px;font-weight:400;min-height:58px}.tfs .tf.vip .lk{font-size:17px}}
+@media(min-width:600px){.tfs .tf.vip .lk{font-size:19px}}
 /* «пять мест»: печать в цвет «камерной группы»; на телефоне лежит на фото, поэтому тёмная подложка */
 .vt{top:16px;left:auto;right:16px;width:104px;height:104px;border-radius:50%;background:rgba(11,10,9,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--peach);font:inherit}
 .vt .ring{transform-box:view-box;transform-origin:60px 60px;animation:spin 24s linear infinite}
