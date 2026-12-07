@@ -287,7 +287,7 @@ details::details-content{block-size:auto;transition:none}
 /* комп: VIP лёжа, полосой под двумя карточками */
 @media(min-width:900px){.tf.vip{grid-column:1/-1;flex-direction:row;padding:0;min-height:460px}.vph{inset:0 auto 0 0;width:44%;height:auto;-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 98%);mask-image:linear-gradient(90deg,#000 45%,transparent 98%)}.vt{top:40px;left:calc(40% + 48px)}.vb{margin-left:40%;padding:84px 52px 40px 48px;flex-direction:row;flex-wrap:wrap;align-items:center;align-content:center;column-gap:28px}.vb>h3,.vb>.sub,.vb>.in{flex:0 0 100%}.tf.vip h3{font-size:clamp(110px,10vw,150px)}.tf.vip .in li{padding:9px 0}.tf.vip .in li:last-child{border-bottom:0}.tf.vip .btn{margin-top:10px;min-width:260px}.tf.vip .lk{margin-top:10px}}
 /* VIP на компе: первый пункт во всю ширину, остальные 2×2, линия под каждым рядом */
-@media(min-width:960px){.tf.vip .in ul{grid-template-columns:1fr 1fr;border-top:1px solid rgba(241,236,227,.16)}.tf.vip .in li,.tf.vip .in li:last-child{border-top:0;border-bottom:1px solid rgba(241,236,227,.16);padding-right:24px}.tf.vip .in li:first-child{grid-column:1/-1}}
+@media(min-width:1200px){.tf.vip .in ul{grid-template-columns:1fr 1fr;border-top:1px solid rgba(241,236,227,.16)}.tf.vip .in li,.tf.vip .in li:last-child{border-top:0;border-bottom:1px solid rgba(241,236,227,.16);padding-right:24px}.tf.vip .in li:first-child{grid-column:1/-1}}
 .badge{position:absolute;top:-16px;left:18px;background:#fbf8f2;color:var(--red);font-size:22px;line-height:1;padding:8px 14px 10px;border-radius:3px;rotate:-2deg;box-shadow:0 10px 22px -12px rgba(0,0,0,.6);z-index:2}
 @media(min-width:900px){.tfs{grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}.tf .in{font-size:16px;padding:18px 20px}.tf .in ul{gap:10px}.tf.vip .in ul{gap:0}.tf:not(.vip) .in{flex:1}}
 @media(hover:hover) and (pointer:fine){.tf:hover{transform:translateY(-6px)}.tf.sel:hover{transform:translateY(-20px)}}
@@ -411,23 +411,26 @@ main{background:var(--paper) url(img/grain2.png)}
 .tf.vip .in li{display:grid;font:400 clamp(20px,1.6vw,23px)/1.3 var(--serif)}
 .tf.vip .in li::before{display:block;border-color:var(--peach)}
 .tf.vip .btn,.tf.vip.sel .btn{background:var(--peach);color:var(--ink)}
-.tf.vip .lk{font:italic 400 21px/1.2 var(--serif);opacity:1;color:#f1ece3;text-decoration:underline;text-decoration-color:rgba(255,214,194,.6);text-decoration-thickness:1px;text-underline-offset:6px}
+.tf.vip .lk{font:italic 400 23px/1.2 var(--serif);opacity:1;color:#f1ece3;text-decoration:underline;text-decoration-color:rgba(255,214,194,.6);text-decoration-thickness:1px;text-underline-offset:6px}
 @media(hover:hover) and (pointer:fine){.tf.vip .lk:hover{color:var(--peach);text-decoration-color:var(--peach)}}
 /* «пять мест»: печать в цвет «камерной группы»; на телефоне лежит на фото, поэтому тёмная подложка */
-.vt{top:16px;left:auto;right:16px;width:100px;height:100px;border-radius:50%;background:rgba(11,10,9,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--peach);font:inherit}
+.vt{top:16px;left:auto;right:16px;width:104px;height:104px;border-radius:50%;background:rgba(11,10,9,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--peach);font:inherit}
 .vt .ring{transform-box:view-box;transform-origin:60px 60px;animation:spin 24s linear infinite}
-.vt textPath{font:italic 400 15px var(--serif);letter-spacing:.06em;fill:currentColor}
-.vt .n{font:400 92px var(--hand);fill:currentColor}
-/* названия тарифов крупнее, подпись почерком, как «камерная группа» у VIP */
-.tf:not(.vip) h3{font-size:clamp(36px,3.9vw,54px);font-weight:500}
-.tf:not(.vip) .sub{font:400 clamp(28px,2.2vw,34px)/1.1 var(--hand);color:var(--peach);opacity:1;text-transform:lowercase;margin-top:-6px}
+.vt textPath{font:600 12px var(--serif);letter-spacing:.22em;fill:currentColor}
+.vt .n{font:400 62px var(--serif);font-feature-settings:"lnum";fill:currentColor}
+/* названия тарифов: по центру, прямое + курсив Cormorant, под ними короткая подпись капсом Golos — чтобы название не сливалось со списком */
+.tf:not(.vip) .pk{display:block;text-align:center}
+.tf:not(.vip) h3{font-size:clamp(38px,4.6vw,66px);font-weight:400;line-height:.95;letter-spacing:-.01em;text-wrap:balance}
+.tf:not(.vip) h3 em{font-weight:300}
+.tf:not(.vip) .sub{text-align:center;font:500 13px/1.4 var(--sans);text-transform:uppercase;letter-spacing:.16em;color:var(--peach);opacity:1;margin-top:2px}
+.badge{left:50%;translate:-50% 0;white-space:nowrap}
 .tf.sel:not(.vip) .sub{color:var(--red)}
 .tf .in ul.no{display:none}
 @media(max-width:899px){.tf.vip .in li{padding:8px 0}.tf.vip .btn{min-height:58px}}
 /* комп: у «Без обратной связи» под списком то, чего нет в тарифе, приглушённо — вместо пустоты */
 @media(min-width:900px){.tf .in ul.no{display:grid;border-top:1px solid rgba(241,236,227,.14)}.tf .no li{color:rgba(241,236,227,.5)}.tf .no li::before{width:10px;height:0;border-width:0 0 1.4px;border-color:rgba(241,236,227,.5);rotate:0deg;margin-top:.68em}.tf.sel .in ul.no{border-top-color:rgba(28,26,22,.1)}.tf.sel .no li{color:rgba(28,26,22,.42)}.tf.sel .no li::before{border-color:rgba(28,26,22,.42)}}
 /* комп: печать слева сверху, VIP с «камерной группой» прижаты вправо */
-@media(min-width:900px){.vt{top:58px;left:calc(40% + 40px);right:auto;width:176px;height:176px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}.tf.vip .pk{justify-content:flex-end;margin:0 -.04em 0 0}.tf.vip .btn{flex:0 0 calc(50% - 28px);min-width:0;margin-top:22px}.tf.vip .lk{margin-top:22px}}
+@media(min-width:900px){.tf.vip{--st:clamp(140px,12vw,172px)}.vt{top:52px;left:calc(40% + 44px);right:auto;width:var(--st);height:var(--st);background:none;-webkit-backdrop-filter:none;backdrop-filter:none}.tf.vip .pk{padding-left:calc(var(--st) + 28px)}.tf.vip .sub{text-align:left;padding-left:calc(var(--st) + 28px)}.tf.vip .lk{flex:1}.tf.vip .btn{flex:0 0 calc(50% - 28px);min-width:0;margin-top:22px}.tf.vip .lk{margin-top:22px}}
 @media(prefers-reduced-motion:no-preference){.js .fr .ph.dev{clip-path:inset(10% 0 0 0 round 3px)}.js .fr .ph.dev.in{clip-path:inset(0 round 3px)}}
 @media(min-width:900px){.aud{align-items:start}}
 
