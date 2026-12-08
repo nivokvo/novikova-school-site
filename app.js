@@ -118,7 +118,7 @@ if(G&&ST&&!rm){
  G.from('.hv',{y:40,opacity:0,duration:1,ease:'expo.out'});
  $$('[data-sp]').forEach(e=>G.to(e,{yPercent:+e.dataset.sp,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}}));
  $$('[data-par]').forEach(im=>G.fromTo(im,{yPercent:-4},{yPercent:4,ease:'none',scrollTrigger:{trigger:im.parentElement,scrub:true}}));
- $$('.stats b').forEach(el=>{const n=+el.dataset.n,p=el.dataset.p||'',o={v:0};ST.create({trigger:el,start:'top 90%',once:true,onEnter:()=>G.to(o,{v:n,duration:1.8,ease:'power2.out',onUpdate:()=>el.textContent=Math.round(o.v)+p})})});
+ $$('.stats b').forEach(el=>{const n=+el.dataset.n,p=el.dataset.p||'',o={v:0};ST.create({trigger:el,start:'top 90%',once:true,onEnter:()=>G.to(o,{v:n,duration:1.8,ease:'power2.out',onUpdate:()=>el.firstChild.nodeValue=Math.round(o.v)})})});
 }else rvs.forEach(e=>e.classList.add('in'));
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
 $$('.dev,.sig').forEach(el=>rm?el.classList.add('in'):io.observe(el));
@@ -183,24 +183,34 @@ if(fine&&!rm){const cu=$('#cur');let x=-200,y=-200,tx2=-200,ty2=-200,on=false,ra
  addEventListener('pointermove',e=>{tx2=e.clientX;ty2=e.clientY;const t=e.target.closest&&e.target.closest('.fc button,.rq-shot');if(!!t!==on){on=!!t;cu.classList.toggle('on',on)}if(t)cu.textContent=t.classList.contains('rq-shot')?'читать':'смотреть';if(!raf)raf=requestAnimationFrame(loop)},{passive:true});
  document.addEventListener('pointerleave',()=>{on=false;cu.classList.remove('on')})}
 
-// письмо Тани: конверт открывается прокруткой. Страница ненадолго придержана (pin): клапан с печатью откидывается,
-// лист выходит из кармана, текст проявляется, конверт уходит вниз, лист встаёт на место конверта. Без GSAP или при reduced-motion — открытый лист.
+// письмо Тани: конверт лежит на месте. Один раз, когда въехал в экран: печать отрывается, клапан откидывается,
+// письмо выходит из кармана и ложится на своё место из вёрстки (на компе справа, на телефоне сверху). Только transform/opacity.
 {const env=$('#env');if(env&&G&&ST&&!rm){
- const q=$('.ab-q',env),bk=$('.env-bk',env),fr=$('.env-fr',env),fl=$('.env-fl',env),E=[bk,fr,fl];
- env.classList.add('on');
- const eh=()=>env.offsetWidth/1.6,L=()=>q.offsetHeight,et=()=>(L()-eh())/2,S0=()=>Math.min(1,env.offsetWidth*.86/q.offsetWidth);
- // лист вышел: его верх и низ конверта; вся группа сдвигается, чтобы центр оставался на месте
- const up=()=>et()+eh()*.22-L()*S0(),sh=()=>L()/2-(up()+et()+eh())/2;
- const lay=()=>env.style.setProperty('--cb',Math.max(0,et()+4)+'px');lay();
- const tl=G.timeline({defaults:{ease:'none'}});
- tl.fromTo(fl,{rotationX:0},{rotationX:180,duration:.22,ease:'power1.inOut'},0)
-   .set(fl,{zIndex:0},.11)
-   .fromTo(q,{y:()=>et()+eh()*.07,scale:S0,rotation:0},{y:()=>up()+sh(),scale:S0,duration:.34,ease:'power1.out'},.2)
-   .fromTo(E,{y:0,opacity:1},{y:sh,duration:.34,ease:'power1.out'},.2)
-   .to(E,{y:()=>sh()+eh()*1.1,opacity:0,duration:.28,ease:'power1.in'},.58)
-   .to(q,{y:0,scale:1,rotation:-1,duration:.34,ease:'power2.inOut'},.62);
- ST.create({trigger:env,start:'center 53%',end:()=>'+='+Math.round(innerHeight*(innerWidth<760?.6:.8)),pin:true,scrub:.6,animation:tl,invalidateOnRefresh:true,anticipatePin:1,
-  onRefresh:lay,onUpdate:t=>env.classList.toggle('done',t.progress>.97)});
- document.fonts&&document.fonts.ready.then(()=>ST.refresh());
+ const box=$('.env-box',env),slot=$('.env-slot',env),q=$('.ab-q',env),fl=$('.env-fl',env),fo=$('.fl-o',env),fi=$('.fl-i',env),seal=$('.env-seal',env),E=[$('.env-bk',env),$('.env-fr',env),fl,seal];
+ // X0: на компе конверт стартует по центру блока и уезжает влево, когда письмо ложится справа
+ const R=()=>{const b=box.getBoundingClientRect(),s=slot.getBoundingClientRect(),e=env.getBoundingClientRect(),k=Math.min(b.width*.88/s.width,1),X0=innerWidth>=900?(e.left+e.width/2)-(b.left+b.width/2):0;
+  return{k,X0,dx:X0+b.left+(b.width-s.width*k)/2-s.left,yIn:b.top+b.height*.1-s.top,yOut:b.top+b.height*.03-s.height*k-s.top,cb:s.bottom-b.bottom,D:innerWidth>=900?s.height*k*.42:0}};
+ let r=R();const rot=()=>parseFloat(getComputedStyle(q).getPropertyValue('--rot'))||0;
+ const closed=()=>{r=R();G.set(E,{x:r.X0,y:0});G.set(fl,{transformPerspective:1400,rotationX:0,zIndex:4});G.set(fo,{visibility:'visible'});G.set(fi,{visibility:'hidden'});
+  G.set(seal,{opacity:1,scale:1,y:0,rotation:0});G.set(slot,{zIndex:2,clipPath:`inset(-300vh -300vw ${r.cb}px -300vw)`});G.set(q,{x:r.dx,y:r.yIn,scale:r.k,rotation:0})};
+ closed();
+ const tl=G.timeline({paused:true});
+ // печать сначала поддевается (наклон, приподнята, тень), потом отлетает вверх-вправо
+ tl.to(seal,{y:-3,rotation:-9,scale:1.05,duration:.22,ease:'power2.out'})
+   .to(seal,{y:-70,x:'+=46',rotation:-40,opacity:0,duration:.5,ease:'power2.in'})
+   .addLabel('open','-=.08')
+   .to(fl,{rotationX:180,duration:.8,ease:'power3.inOut'},'open')
+   .set(fo,{visibility:'hidden'},'open+=.4').set(fi,{visibility:'visible'},'open+=.4').set(fl,{zIndex:0},'open+=.4')
+   // письмо выходит, конверт чуть опускается навстречу: подъём короче, письмо не налезает на блок выше
+   .to(q,{y:()=>r.yOut+r.D,duration:.9,ease:'power3.out'},'open+=.62')
+   .to(E,{y:()=>r.D,duration:.9,ease:'power3.out'},'open+=.62')
+   .set(slot,{zIndex:6,clipPath:'none'})
+   .addLabel('lay','-=.04')
+   .to(q,{x:0,y:0,scale:1,rotation:rot,duration:1,ease:'power3.inOut'},'lay')
+   .to(E,{x:0,y:0,duration:1,ease:'power3.inOut'},'lay')
+   .eventCallback('onComplete',()=>{G.set(q,{clearProps:'transform'});G.set(E.slice(0,2).concat(seal),{clearProps:'transform'})});
+ window.__envTL=tl;ST.create({trigger:box,start:'top 80%',once:true,onEnter:()=>tl.play()});
+ // размер окна поменялся до старта: пересчитать закрытое положение
+ addEventListener('resize',()=>{if(!tl.isActive()&&tl.progress()===0)closed()});
 }}
 })();
