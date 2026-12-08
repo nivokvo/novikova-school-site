@@ -101,10 +101,10 @@ if(aud){const tabs=$$('[role=tab]',aud),pans=$$('.ap',aud),rail=$('.aud-l',aud),
 const fitB=()=>{const a=$('.mw .a'),b=$('.mw .b');if(!a||!b)return;b.style.fontSize='';const r=a.getBoundingClientRect().width/b.getBoundingClientRect().width;if(r>0&&isFinite(r))b.style.fontSize=Math.min(1.4,.92*r).toFixed(3)+'em'};
 document.fonts.ready.then(fitB);addEventListener('resize',fitB);
 /* hero: смена фото + морф слова */
-// у каждого кадра свой круг, старт со сдвигом, чтобы кадры не менялись разом
+// у каждого кадра свой круг, старт со сдвигом, чтобы кадры не менялись разом: соседние в паре на полкруга, пары ещё на 767 мс
 const hfr=$$('#arch .hf');
 if(!rm){
- hfr.forEach((f,i)=>{const hi=$$('img',f);let hn=0,hz=1;if(hi.length>1)setTimeout(()=>setInterval(()=>{if(document.hidden)return;const c=hi[hn];hn=(hn+1)%hi.length;const n=hi[hn];n.style.zIndex=++hz;n.classList.add('on');c.classList.add('prev');setTimeout(()=>{c.classList.remove('on','prev');c.style.zIndex=0},1100)},4600),i*1530)});
+ hfr.forEach((f,i)=>{const hi=$$('img',f);let hn=0,hz=1;if(hi.length>1)setTimeout(()=>setInterval(()=>{if(document.hidden)return;const c=hi[hn];hn=(hn+1)%hi.length;const n=hi[hn];n.style.zIndex=++hz;n.classList.add('on');c.classList.add('prev');setTimeout(()=>{c.classList.remove('on','prev');c.style.zIndex=0},1100)},4600),(i%2)*2300+(i>>1)*767)});
  const a=$('.mw .a'),b=$('.mw .b');
  if(G&&a&&b){const tl=G.timeline({repeat:-1,repeatDelay:2.4,delay:1.6});
   tl.to(a,{filter:'blur(10px)',opacity:0,duration:.55,ease:'power2.inOut'}).to(b,{filter:'blur(0px)',opacity:1,duration:.6,ease:'power2.inOut'},'<.06').to(b,{filter:'blur(10px)',opacity:0,duration:.55,ease:'power2.inOut'},'+=3').to(a,{filter:'blur(0px)',opacity:1,duration:.6,ease:'power2.inOut'},'<.06')}
