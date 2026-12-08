@@ -214,3 +214,8 @@ if(fine&&!rm){const cu=$('#cur');let x=-200,y=-200,tx2=-200,ty2=-200,on=false,ra
  addEventListener('resize',()=>{if(!tl.isActive()&&tl.progress()===0)closed()});
 }}
 })();
+
+/* тарифы: окна в слое зерна под карточками, чтобы стекло не рябило */
+(()=>{const tr=document.querySelector('.tr');if(!tr)return;const cs=[...tr.querySelectorAll('.tf')];
+ const f=()=>{tr.style.setProperty('--gm',['linear-gradient(#000 0 0)'].concat(cs.map(c=>'linear-gradient(#000 0 0) '+c.offsetLeft+'px '+c.offsetTop+'px/'+c.offsetWidth+'px '+c.offsetHeight+'px no-repeat')).join(','))};
+ f();addEventListener('load',f);document.fonts.ready.then(f);new ResizeObserver(f).observe(tr)})();

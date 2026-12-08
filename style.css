@@ -509,3 +509,5 @@ footer h2 .fw{display:flex;flex-wrap:wrap;gap:0 .3em;margin-top:.28em;font:400 m
 .fw.in span{clip-path:inset(-40% -14% -60% -12%);transition:clip-path 1.5s cubic-bezier(.6,.05,.25,1) .2s}
 .fw.in span:nth-child(2){transition-delay:1.45s}
 .fw.in span:nth-child(3){transition-delay:2.7s}
+/* 09.12 Глеб: зерно только на фоне тарифов, под карточками вырезано (окна считает app.js в --gm) */
+.tr::after{-webkit-mask:var(--gm);mask:var(--gm);-webkit-mask-composite:xor;mask-composite:exclude}
