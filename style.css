@@ -65,20 +65,14 @@ p{text-wrap:pretty}
 .hg{width:100%}
 /* фото во всю ширину под шапкой; снизу остаётся полоса под начало заголовка */
 .hv{position:relative;z-index:1}
-.arch{--n:4;--g:5px;--fw:calc((100vw - 56px - 3*var(--g))/2);--off:calc((100vw - var(--n)*var(--fw) - (var(--n) - 1)*var(--g))/2);position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(var(--n),var(--fw));justify-content:center;gap:var(--g);padding:12px 0;background:#17140f;height:min(clamp(190px,calc(100svh - var(--hdh) - env(safe-area-inset-top) - 378px),40svh),calc(var(--fw)*1.25 + 24px));overflow:hidden}
-/* киноплёнка: перфорация сверху и снизу */
-.arch::before,.arch::after{content:"";position:absolute;z-index:2;left:0;right:0;height:12px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Crect x='8' y='3.5' width='8' height='5' rx='1.2' fill='%23efe6d6' fill-opacity='.82'/%3E%3C/svg%3E") var(--off) 0/calc((var(--fw) + var(--g))/8) 12px repeat-x}
-.arch::before{top:0}.arch::after{bottom:0}
-.hf{position:relative;overflow:hidden;background:#d8cbb8}
-.hf:nth-child(n+5){display:none}
-.arch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--op,50% 30%);opacity:0;transform:scale(1.06);transition:opacity .9s var(--ease),transform 8s ease-out}
-.arch img.on{opacity:1;transform:scale(1)}
-.arch img.prev{opacity:0;transform:scale(1)}
-/* полароид висит на нижнем крае фото слева, по линии текста */
-.hc{position:absolute;z-index:3;left:max(var(--pad),env(safe-area-inset-left),calc(50% - var(--max)/2 + var(--pad)));bottom:0;translate:0 34%;width:108px;transform:rotate(-5deg);background:#fbf8f2;padding:6px 6px 24px;border-radius:3px;box-shadow:0 22px 40px -18px rgba(0,0,0,.55),0 1px 0 rgba(0,0,0,.06);text-decoration:none;transition:transform .5s var(--ease),box-shadow .5s}
-.hc img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:1px}
-.hc:active{transform:rotate(-3deg) scale(.97)}
-@media(hover:hover){.hc:hover{transform:rotate(-2deg) translateY(-6px);box-shadow:0 30px 50px -18px rgba(0,0,0,.55)}}
+.hero{display:flex;flex-direction:column}
+.hv{flex:1 1 auto;display:flex;flex-direction:column}
+/* 09.12 Таня: лента сама едет слева направо и занимает всё место над текстом; полароид с Таней убран */
+.arch{--p:12px;--g:5px;position:relative;flex:1 1 auto;min-height:clamp(240px,62vw,320px);max-height:min(66svh,760px);background:#17140f;overflow:hidden}
+.arch-t{position:absolute;top:0;bottom:0;left:0;display:flex;width:max-content;animation:film var(--fd,90s) linear infinite;will-change:transform}
+@keyframes film{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+.hf{flex:none;height:100%;padding:var(--p) 0 var(--p) var(--g);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 22' preserveAspectRatio='none'%3E%3Crect x='8' y='6' width='12' height='10' rx='1.8' fill='%23efe6d6' fill-opacity='.82'/%3E%3C/svg%3E") 0 0/12.5% var(--p) repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 22' preserveAspectRatio='none'%3E%3Crect x='8' y='6' width='12' height='10' rx='1.8' fill='%23efe6d6' fill-opacity='.82'/%3E%3C/svg%3E") 0 100%/12.5% var(--p) repeat-x}
+.arch img{display:block;height:100%;width:auto;aspect-ratio:4/5;object-fit:cover;object-position:var(--op,50% 30%);background:#2a251e}
 /* печать: бумажный кружок на нижнем крае фото справа */
 .stamp{position:absolute;z-index:2;right:max(var(--pad),env(safe-area-inset-right),calc(50% - var(--max)/2 + var(--pad)));bottom:0;translate:0 50%;width:84px;height:84px;border-radius:50%;background:var(--paper) url(img/grain2.png);animation:spin 24s linear infinite;color:var(--ink);pointer-events:none}
 .stamp text{font:italic 400 15px var(--serif);fill:currentColor;letter-spacing:.06em}
@@ -96,11 +90,11 @@ p{text-wrap:pretty}
 .chips li{padding:7px 14px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line)}
 @media(max-width:759px){.hero .cta .btn{flex:1 1 auto}}
 @media(min-width:760px){.chips{display:flex}}
-@media(min-width:760px){.arch{--g:6px;--fw:calc((100vw - 3*var(--g))/3);height:min(clamp(240px,calc(100svh - var(--hdh) - 440px),560px),calc(var(--fw)*1.25 + 44px));padding:22px 0}.arch::before,.arch::after{height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 22'%3E%3Crect x='8' y='6.5' width='12' height='9' rx='1.8' fill='%23efe6d6' fill-opacity='.82'/%3E%3C/svg%3E") var(--off) 0/calc((var(--fw) + var(--g))/8) 22px repeat-x}}
-@media(min-width:1200px){.arch{--n:7;--fw:calc((100vw - 6*var(--g))/6)}.hf:nth-child(n+5){display:block}.hero{display:flex;flex-direction:column}.hero .hg{margin:auto 0}}
-@media(max-width:759px){.hc{width:80px;padding:4px 4px 18px;translate:0 30%}.hero .ht{padding-top:56px}.stamp{width:68px;height:68px}}
-@media(min-width:760px){.hc{width:150px;padding:8px 8px 32px}.stamp{width:100px;height:100px}.hero .ht{padding-top:84px}}
-@media(min-width:960px){.hc{width:144px;padding:8px 8px 30px}.stamp{width:96px;height:96px}.hero .ht{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:5vw;align-items:end;padding-top:clamp(84px,6.6vw,110px)}.hero .ht h1{grid-row:span 3;font-size:clamp(44px,4.8vw,80px)}.hero .lead{margin-top:0}}
+@media(min-width:760px){.arch{--g:6px;--p:22px;min-height:300px}}
+
+@media(max-width:759px){.hero .ht{padding-top:44px}.stamp{width:68px;height:68px}}
+@media(min-width:760px){.stamp{width:100px;height:100px}.hero .ht{padding-top:84px}}
+@media(min-width:960px){.stamp{width:96px;height:96px}.hero .ht{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:5vw;align-items:end;padding-top:clamp(60px,4.8vw,84px)}.hero .ht h1{grid-row:span 3;font-size:clamp(44px,4.8vw,80px)}.hero .lead{margin-top:0}}
 /* кегль не зависит от высоты окна: Safari при прокрутке сворачивает панели, и «на» прыгал на другую строку */
 @media(max-width:759px){.hero h1{font-size:clamp(30px,8.4vw,40px)}.hero .lead{margin:10px 0 16px;font-size:15.5px}}
 /* marquee */
@@ -425,7 +419,7 @@ footer .cta{margin:34px 0 clamp(56px,8vw,110px)}
 @media not ((hover:hover) and (pointer:fine)){.cur{display:none}}
 /* reveal */
 .js .rv{opacity:0;transform:translateY(24px)}.js .rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}.js .rv,.js .dev,.js .sig{opacity:1;transform:none;clip-path:none}.js .dev img{scale:1}.arch img{transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}.js .rv,.js .dev,.js .sig,.js .fw span{opacity:1;transform:none;clip-path:none}.js .dev img{scale:1}.arch img{transform:none}}
 
 /* правки по скринам с телефона 04.12 */
 main{background:var(--paper) url(img/grain2.png)}
@@ -500,3 +494,18 @@ main{background:var(--paper) url(img/grain2.png)}
 .how{padding-bottom:0}
 @media(max-width:999px){.rvs{padding-bottom:calc(clamp(60px,8vw,112px) - 24px)}}
 @media(min-width:960px){.pr .top{align-items:flex-start}}
+
+/* 09.12 Таня: названия модулей плотнее, читаются на светлом */
+.pr .row .t{font-weight:600;letter-spacing:-.015em}
+/* 09.12 Таня: зерно на тарифах, как на всём сайте; рассрочка под заголовком */
+.tr{position:relative}
+.tr::after{content:"";position:absolute;inset:0;z-index:-1;background:url(img/grain.png);pointer-events:none}
+.tr h2{margin-bottom:14px}
+.tr-sub{margin:0 0 40px;font:italic 400 clamp(19px,1.6vw,23px)/1.3 var(--serif);color:rgba(255,255,255,.82);max-width:40ch}
+/* 09.12 Таня: «Создавать. Вдохновлять. Зарабатывать.» красным, пишется от руки по словам */
+footer h2 .fw{display:flex;flex-wrap:wrap;gap:0 .3em;margin-top:.28em;font:400 max(.56em,40px)/1.2 var(--hand);color:#e5493b;-webkit-text-stroke:.5px currentColor;letter-spacing:0}
+.fw span{display:inline-block;padding:0 .14em .14em 0}
+.js .fw span{clip-path:inset(-40% 100% -60% -12%)}
+.fw.in span{clip-path:inset(-40% -14% -60% -12%);transition:clip-path 1.5s cubic-bezier(.6,.05,.25,1) .2s}
+.fw.in span:nth-child(2){transition-delay:1.45s}
+.fw.in span:nth-child(3){transition-delay:2.7s}

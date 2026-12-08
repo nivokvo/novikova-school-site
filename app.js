@@ -101,11 +101,11 @@ if(aud){const tabs=$$('[role=tab]',aud),pans=$$('.ap',aud),rail=$('.aud-l',aud),
 const fitB=()=>{const a=$('.mw .a'),b=$('.mw .b');if(!a||!b)return;b.style.fontSize='';const r=a.getBoundingClientRect().width/b.getBoundingClientRect().width;if(r>0&&isFinite(r))b.style.fontSize=Math.min(1.4,.92*r).toFixed(3)+'em'};
 // только при смене ширины: высота меняется, когда Safari сворачивает панели
 let fbw=innerWidth;document.fonts.ready.then(fitB);addEventListener('resize',()=>{if(innerWidth!==fbw){fbw=innerWidth;fitB()}});
-/* hero: смена фото + морф слова */
-// у каждого кадра свой круг, старт со сдвигом, чтобы кадры не менялись разом: соседние в паре на полкруга, пары ещё на 767 мс
-const hfr=$$('#arch .hf');
+/* hero: лента едет слева направо с постоянной скоростью в px/с, слово морфится */
+const at=$('#arch .arch-t');
+const filmSp=()=>{if(at)at.style.setProperty('--fd',(at.scrollWidth/2/(innerWidth<760?26:34)).toFixed(1)+'s')};
+filmSp();addEventListener('load',filmSp);let fsw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==fsw){fsw=innerWidth;filmSp()}});
 if(!rm){
- hfr.forEach((f,i)=>{const hi=$$('img',f);let hn=0,hz=1;if(hi.length>1)setTimeout(()=>setInterval(()=>{if(document.hidden)return;const c=hi[hn];hn=(hn+1)%hi.length;const n=hi[hn];n.style.zIndex=++hz;n.classList.add('on');c.classList.add('prev');setTimeout(()=>{c.classList.remove('on','prev');c.style.zIndex=0},1100)},4600),(i%2)*2300+(i>>1)*767)});
  const a=$('.mw .a'),b=$('.mw .b');
  if(G&&a&&b){const tl=G.timeline({repeat:-1,repeatDelay:2.4,delay:1.6});
   tl.to(a,{filter:'blur(10px)',opacity:0,duration:.55,ease:'power2.inOut'}).to(b,{filter:'blur(0px)',opacity:1,duration:.6,ease:'power2.inOut'},'<.06').to(b,{filter:'blur(10px)',opacity:0,duration:.55,ease:'power2.inOut'},'+=3').to(a,{filter:'blur(0px)',opacity:1,duration:.6,ease:'power2.inOut'},'<.06')}
@@ -121,7 +121,7 @@ if(G&&ST&&!rm){
  $$('.stats b').forEach(el=>{const n=+el.dataset.n,p=el.dataset.p||'',o={v:0};ST.create({trigger:el,start:'top 90%',once:true,onEnter:()=>G.to(o,{v:n,duration:1.8,ease:'power2.out',onUpdate:()=>el.firstChild.nodeValue=Math.round(o.v)})})});
 }else rvs.forEach(e=>e.classList.add('in'));
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
-$$('.dev,.sig').forEach(el=>rm?el.classList.add('in'):io.observe(el));
+$$('.dev,.sig,.fw').forEach(el=>rm?el.classList.add('in'):io.observe(el));
 /* бегущие строки: каждое слово отдельным слоем, без огромных текстур, не останавливаются, ускоряются от скролла */
 let sv=0,sy0=scrollY;addEventListener('scroll',()=>{const d=scrollY-sy0;sy0=scrollY;sv=Math.max(-40,Math.min(40,d))},{passive:true});
 function marquee(box,speed,dir0){const tr=$('.mqt',box),orig=[...tr.children];if(!orig.length||rm)return;
