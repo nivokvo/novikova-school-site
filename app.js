@@ -182,4 +182,25 @@ if(fine&&!rm){const cu=$('#cur');let x=-200,y=-200,tx2=-200,ty2=-200,on=false,ra
  const loop=()=>{x+=(tx2-x)*.22;y+=(ty2-y)*.22;cu.style.translate=x+'px '+y+'px';raf=Math.abs(tx2-x)+Math.abs(ty2-y)>.2?requestAnimationFrame(loop):0};
  addEventListener('pointermove',e=>{tx2=e.clientX;ty2=e.clientY;const t=e.target.closest&&e.target.closest('.fc button,.rq-shot');if(!!t!==on){on=!!t;cu.classList.toggle('on',on)}if(t)cu.textContent=t.classList.contains('rq-shot')?'читать':'смотреть';if(!raf)raf=requestAnimationFrame(loop)},{passive:true});
  document.addEventListener('pointerleave',()=>{on=false;cu.classList.remove('on')})}
+
+// письмо Тани: конверт открывается прокруткой. Страница ненадолго придержана (pin): клапан с печатью откидывается,
+// лист выходит из кармана, текст проявляется, конверт уходит вниз, лист встаёт на место конверта. Без GSAP или при reduced-motion — открытый лист.
+{const env=$('#env');if(env&&G&&ST&&!rm){
+ const q=$('.ab-q',env),bk=$('.env-bk',env),fr=$('.env-fr',env),fl=$('.env-fl',env),E=[bk,fr,fl];
+ env.classList.add('on');
+ const eh=()=>env.offsetWidth/1.6,L=()=>q.offsetHeight,et=()=>(L()-eh())/2,S0=()=>Math.min(1,env.offsetWidth*.86/q.offsetWidth);
+ // лист вышел: его верх и низ конверта; вся группа сдвигается, чтобы центр оставался на месте
+ const up=()=>et()+eh()*.22-L()*S0(),sh=()=>L()/2-(up()+et()+eh())/2;
+ const lay=()=>env.style.setProperty('--cb',Math.max(0,et()+4)+'px');lay();
+ const tl=G.timeline({defaults:{ease:'none'}});
+ tl.fromTo(fl,{rotationX:0},{rotationX:180,duration:.22,ease:'power1.inOut'},0)
+   .set(fl,{zIndex:0},.11)
+   .fromTo(q,{y:()=>et()+eh()*.07,scale:S0,rotation:0},{y:()=>up()+sh(),scale:S0,duration:.34,ease:'power1.out'},.2)
+   .fromTo(E,{y:0,opacity:1},{y:sh,duration:.34,ease:'power1.out'},.2)
+   .to(E,{y:()=>sh()+eh()*1.1,opacity:0,duration:.28,ease:'power1.in'},.58)
+   .to(q,{y:0,scale:1,rotation:-1,duration:.34,ease:'power2.inOut'},.62);
+ ST.create({trigger:env,start:'center 53%',end:()=>'+='+Math.round(innerHeight*(innerWidth<760?.6:.8)),pin:true,scrub:.6,animation:tl,invalidateOnRefresh:true,anticipatePin:1,
+  onRefresh:lay,onUpdate:t=>env.classList.toggle('done',t.progress>.97)});
+ document.fonts&&document.fonts.ready.then(()=>ST.refresh());
+}}
 })();

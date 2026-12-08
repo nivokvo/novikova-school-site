@@ -7,6 +7,8 @@
 :root{--paper:#f1ece3;--paper2:#e8e1d4;--ink:#1c1a16;--ink2:#4f4a40;--olive:#6c7358;--red:#a8271f;--peach:#ffd6c2;--line:rgba(28,26,22,.14);--serif:'Cormorant Garamond',ui-serif,'New York',Georgia,serif;--sans:'Golos Text',system-ui,-apple-system,sans-serif;--hand:'Snell Roundhand','Great Vibes',cursive;--ease:cubic-bezier(.16,1,.3,1);--pad:clamp(18px,5vw,64px);--max:1360px;--hdh:64px;color-scheme:light;interpolate-size:allow-keywords}
 *{box-sizing:border-box;margin:0}
 html{background:var(--paper);scroll-padding-top:84px;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-variant-numeric:lining-nums}
+/* цифры везде обычные (lining): свойство font: у элементов сбрасывает наследуемые настройки, поэтому на всех и с !important */
+*,::before,::after{font-variant-numeric:lining-nums!important}
 html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}
 body{background:var(--paper);color:var(--ink);font:400 clamp(16px,.45vw + 14.4px,18px)/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 ::selection{background:var(--red);color:#fff}
@@ -22,7 +24,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1;letter-spacing:-
 h2{font-size:clamp(42px,7.4vw,96px);line-height:.98;margin-bottom:clamp(30px,4.6vw,60px)}
 h2 i,h3 i,.hand{font-family:var(--hand);font-style:normal;font-weight:400;color:var(--red);letter-spacing:0;-webkit-text-stroke:.35px currentColor}
 h2 i{white-space:nowrap;padding-right:.06em}
-section{padding-block:clamp(76px,11vw,150px);position:relative}
+section{padding-block:clamp(60px,8vw,112px);position:relative}
 p{text-wrap:pretty}
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:56px;padding:0 8px 0 26px;border-radius:99px;background:var(--ink);color:#fff;text-decoration:none;font:500 16px/1.2 var(--sans);text-align:center;transition:background .25s,color .25s,box-shadow .25s,transform .16s var(--ease)}
@@ -109,7 +111,7 @@ p{text-wrap:pretty}
 .js .mqt.on{position:relative;height:1.25em}
 .js .mqt.on>span{position:absolute;left:0;top:0;will-change:transform;backface-visibility:hidden}
 /* about Tanya */
-.ab{padding-bottom:0}
+.ab{padding-bottom:0;padding-top:clamp(36px,4vw,56px)}
 .ab-g{display:grid;gap:clamp(26px,4vw,40px) clamp(40px,7vw,110px);grid-template-areas:"h" "ph" "t" "q"}
 .ab-h{grid-area:h;font-size:clamp(60px,12vw,132px);line-height:.9;margin:0 0 calc(-.4em - clamp(26px,4vw,40px));max-width:none;display:grid;justify-items:start;position:relative;z-index:2;pointer-events:none}
 .ab-h .t1{font-weight:300;letter-spacing:-.035em}
@@ -133,16 +135,27 @@ p{text-wrap:pretty}
 .stats b{display:block;font:300 clamp(48px,6vw,74px)/1 var(--serif);letter-spacing:-.03em;}
 .stats span{display:block;font-size:14px;color:var(--ink2);max-width:22ch;margin-top:6px;line-height:1.35}
 /* цитата как записка Тани: лист бумаги по центру, подпись почерком */
-.ab-q{grid-area:q;justify-self:center;text-align:center;width:min(100%,560px);font-size:clamp(24px,2.4vw,34px);line-height:1.4;margin:clamp(20px,3vw,40px) 0 0;padding:36px 32px 28px;text-wrap:balance;-webkit-text-stroke:.4px currentColor;background:#fbf8f2 url(img/grain2.png);border-radius:3px;box-shadow:0 34px 60px -40px rgba(60,40,20,.6),0 2px 4px rgba(60,40,20,.07),0 1px 0 rgba(28,26,22,.06);rotate:-.8deg!important}
-.ab-q::after{content:"Таня";display:block;margin-top:14px;text-align:right;font-size:.95em;line-height:1;color:#4a2e2a;-webkit-text-stroke:.3px currentColor}
-@media(min-width:760px) and (max-width:899px){.ab-q{width:min(100%,440px)}}
-@media(min-width:900px){.ab-g{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);grid-template-areas:"ph h" "ph t" "q q";align-items:start}.ab-q{padding:56px 64px 44px}.ab-ph{width:100%;max-width:470px;justify-self:center;margin-top:calc(clamp(76px,8.6vw,132px)*1.2)}.ab-h{font-size:clamp(76px,8.6vw,132px);margin:0 0 0 -2.7em}.ab-h .t1{margin-left:2.7em}}
-/* R08: цитата как письмо: лист, сложенный втрое (сгибы между строк), в углу марка с работой Тани и штемпель гашения */
-.ab-q{--perf:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 80'%3E%3Cmask id='m'%3E%3Crect width='64' height='80' fill='%23fff'/%3E%3Cg fill='%23000'%3E%3Ccircle cx='0' cy='0' r='2.4'/%3E%3Ccircle cx='0' cy='80' r='2.4'/%3E%3Ccircle cx='8' cy='0' r='2.4'/%3E%3Ccircle cx='8' cy='80' r='2.4'/%3E%3Ccircle cx='16' cy='0' r='2.4'/%3E%3Ccircle cx='16' cy='80' r='2.4'/%3E%3Ccircle cx='24' cy='0' r='2.4'/%3E%3Ccircle cx='24' cy='80' r='2.4'/%3E%3Ccircle cx='32' cy='0' r='2.4'/%3E%3Ccircle cx='32' cy='80' r='2.4'/%3E%3Ccircle cx='40' cy='0' r='2.4'/%3E%3Ccircle cx='40' cy='80' r='2.4'/%3E%3Ccircle cx='48' cy='0' r='2.4'/%3E%3Ccircle cx='48' cy='80' r='2.4'/%3E%3Ccircle cx='56' cy='0' r='2.4'/%3E%3Ccircle cx='56' cy='80' r='2.4'/%3E%3Ccircle cx='64' cy='0' r='2.4'/%3E%3Ccircle cx='64' cy='80' r='2.4'/%3E%3Ccircle cx='0' cy='0' r='2.4'/%3E%3Ccircle cx='64' cy='0' r='2.4'/%3E%3Ccircle cx='0' cy='8' r='2.4'/%3E%3Ccircle cx='64' cy='8' r='2.4'/%3E%3Ccircle cx='0' cy='16' r='2.4'/%3E%3Ccircle cx='64' cy='16' r='2.4'/%3E%3Ccircle cx='0' cy='24' r='2.4'/%3E%3Ccircle cx='64' cy='24' r='2.4'/%3E%3Ccircle cx='0' cy='32' r='2.4'/%3E%3Ccircle cx='64' cy='32' r='2.4'/%3E%3Ccircle cx='0' cy='40' r='2.4'/%3E%3Ccircle cx='64' cy='40' r='2.4'/%3E%3Ccircle cx='0' cy='48' r='2.4'/%3E%3Ccircle cx='64' cy='48' r='2.4'/%3E%3Ccircle cx='0' cy='56' r='2.4'/%3E%3Ccircle cx='64' cy='56' r='2.4'/%3E%3Ccircle cx='0' cy='64' r='2.4'/%3E%3Ccircle cx='64' cy='64' r='2.4'/%3E%3Ccircle cx='0' cy='72' r='2.4'/%3E%3Ccircle cx='64' cy='72' r='2.4'/%3E%3Ccircle cx='0' cy='80' r='2.4'/%3E%3Ccircle cx='64' cy='80' r='2.4'/%3E%3C/g%3E%3C/mask%3E%3Crect width='64' height='80' fill='%23fff' mask='url%28%23m%29'/%3E%3C/svg%3E");--pm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cg fill='none' stroke='%231c1a16' stroke-opacity='.62' stroke-width='1.3'%3E%3Ccircle cx='36' cy='44' r='24'/%3E%3Ccircle cx='36' cy='44' r='19'/%3E%3Cpath d='M66 34q6-4 12 0t12 0 12 0 12 0M66 44q6-4 12 0t12 0 12 0 12 0M66 54q6-4 12 0t12 0 12 0 12 0'/%3E%3C/g%3E%3C/svg%3E");position:relative}
-.ab-q::before{content:"";position:absolute;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(60,40,20,.18))}
-.ab-q::after{font-size:1.1em}
-@media(max-width:899px){.ab-q{padding-top:108px;background:linear-gradient(rgba(60,40,20,.09) 50%,rgba(255,255,255,.8) 50%) 0 100px/100% 2px no-repeat,linear-gradient(rgba(60,40,20,.09) 50%,rgba(255,255,255,.8) 50%) 0 calc(108px + 3em - 3px)/100% 2px no-repeat,linear-gradient(rgba(60,40,20,.07),rgba(60,40,20,0) 55%,rgba(255,255,255,.22)) 0 100px/100% calc(3em + 4px) no-repeat,#fbf8f2 url(img/grain2.png)}.ab-q::before{top:14px;right:22px;width:105px;height:75px;background:var(--pm) left center/112px 75px no-repeat,url(img/p/017.avif) right 4px top 5px/52px 65px no-repeat,var(--perf) right center/60px 75px no-repeat}}
-@media(min-width:900px){.ab-q{padding-top:128px;background:linear-gradient(rgba(60,40,20,.09) 50%,rgba(255,255,255,.8) 50%) 0 120px/100% 2px no-repeat,linear-gradient(rgba(60,40,20,.09) 50%,rgba(255,255,255,.8) 50%) 0 calc(128px + 3em - 3px)/100% 2px no-repeat,linear-gradient(rgba(60,40,20,.05),rgba(60,40,20,0) 55%,rgba(255,255,255,.22)) 0 120px/100% calc(3em + 4px) no-repeat,#fbf8f2 url(img/grain2.png)}.ab-q::before{top:18px;right:34px;width:126px;height:90px;background:var(--pm) left center/135px 90px no-repeat,url(img/p/017.avif) right 4px top 5px/64px 80px no-repeat,var(--perf) right center/72px 90px no-repeat}}
+@media(min-width:900px){.ab-g{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);grid-template-areas:"ph h" "ph t" "q q";align-items:start}.ab-ph{width:100%;max-width:470px;justify-self:center;margin-top:calc(clamp(76px,8.6vw,132px)*1.2)}.ab-h{font-size:clamp(76px,8.6vw,132px);margin:0 0 0 -2.7em}.ab-h .t1{margin-left:2.7em}}
+/* цитата Тани: письмо в конверте. Без JS и при reduced-motion — открытый лист; с GSAP конверт открывается прокруткой (страница ненадолго придержана) */
+.env-w{grid-area:q;justify-self:center;width:min(100%,540px);margin-top:clamp(28px,4vw,56px);margin-bottom:clamp(8px,2vw,28px)}
+@media(max-width:759px){.ab-q{width:80%;font-size:23px}}
+.env{position:relative;perspective:1400px}
+.ab-q{position:relative;width:min(88%,400px);margin-inline:auto!important;text-align:center;font-size:clamp(24px,2.4vw,34px);line-height:1.4;margin:0;padding:clamp(44px,5vw,64px) clamp(22px,4vw,54px) clamp(34px,4vw,48px);text-wrap:balance;-webkit-text-stroke:.4px currentColor;background:linear-gradient(rgba(252,250,245,.72),rgba(252,250,245,.72)),url(img/grain2.png) #fbf8f2;border-radius:3px;box-shadow:0 30px 56px -38px rgba(60,40,20,.6),0 1px 3px rgba(60,40,20,.08)}
+.ab-q::after{content:"Таня";display:block;margin-top:12px;text-align:right;font-size:1.05em;line-height:1;color:#4a2e2a;-webkit-text-stroke:.3px currentColor}
+.env-bk,.env-fr,.env-fl{display:none;position:absolute;left:0;right:0;top:50%;translate:0 -50%;aspect-ratio:1.6;pointer-events:none}
+.env.on .env-bk,.env.on .env-fr,.env.on .env-fl{display:block}
+.env.on .env-slot{position:relative;z-index:1;clip-path:inset(-120vh -80px var(--cb,0px) -80px)}.env.on.done .env-slot{clip-path:none}
+
+.env-bk{z-index:0;background:#e4d9c7 url(img/grain2.png);border-radius:4px;box-shadow:inset 0 14px 24px -12px rgba(60,40,20,.35),0 36px 60px -34px rgba(60,40,20,.55)}
+.env-fr{z-index:2}
+.env-fr span{position:absolute;inset:0;filter:drop-shadow(0 -1px 1.5px rgba(60,40,20,.16))}
+.env-fr i,.env-fr b{position:absolute;inset:0;background:#f1e8da url(img/grain2.png);border-radius:4px}
+.env-fr i{clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%)}
+.env-fr b{background-color:#f5eee2;clip-path:polygon(0 100%,50% 46%,100% 100%)}
+.env-fl{z-index:3;transform-origin:50% 0;filter:drop-shadow(0 2px 2px rgba(60,40,20,.18))}
+.env-fl i{position:absolute;inset:0 0 auto;height:58%;background:#f4ecdf url(img/grain2.png);clip-path:polygon(0 0,100% 0,50% 100%);border-radius:4px 4px 0 0}
+.env-fl b{position:absolute;left:50%;top:58%;width:46px;height:46px;margin:-30px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#c2453b,var(--red) 55%,#7c1b15);box-shadow:0 2px 4px rgba(60,20,10,.35),inset 0 0 0 5px rgba(0,0,0,.08);display:grid;place-items:center;font:italic 400 24px/1 var(--serif);color:rgba(255,236,226,.85)}
+.env-fl b::before{content:"Т"}
 .brands{margin-top:clamp(60px,8vw,110px);border-block:1px solid var(--line);padding:16px 0;overflow:hidden;contain:paint;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .brands .mqt{font:italic 400 clamp(24px,3vw,34px)/1.3 var(--serif);color:var(--ink2)}
 .brands .mqt>span::after{background:var(--line)}
@@ -184,7 +197,7 @@ p{text-wrap:pretty}
 .row summary::after{content:"+";margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:300 24px/1 var(--sans);box-shadow:inset 0 0 0 1px rgba(28,26,22,.22);transition:transform .45s var(--ease),background .3s,color .3s,box-shadow .3s}
 .row[open] summary::after{transform:rotate(45deg);background:var(--peach);color:var(--ink);box-shadow:none}.row.closing summary::after{transform:none}
 @media(hover:hover){.row:not([open]):hover{background:#f8f4ed}.row:not([open]) summary:hover::after{background:var(--ink);color:var(--paper);box-shadow:none}}
-.row .n{grid-area:n;font:italic 300 clamp(36px,4.4vw,56px)/.9 var(--serif);color:var(--red);transition:color .45s}
+.row .n{grid-area:n;align-self:center;font:italic 300 clamp(36px,4.4vw,56px)/.9 var(--serif);color:var(--red);transition:color .45s}
 .row .t{grid-area:t;font:400 clamp(21px,2.6vw,34px)/1.12 var(--serif);letter-spacing:-.01em}
 .row .c{grid-area:c;margin-top:2px;font:italic 400 clamp(16px,1.35vw,19px)/1.2 var(--serif);letter-spacing:.01em;color:var(--ink2);white-space:nowrap;transition:color .45s}
 .row summary:has(.n){display:grid;grid-template-columns:clamp(34px,5vw,64px) 1fr 40px;grid-template-areas:"n t x" "n c x";gap:0 clamp(12px,2vw,24px);align-content:center}
@@ -482,5 +495,5 @@ main{background:var(--paper) url(img/grain2.png)}
 #hd.pin,#hd.pin.up{transform:none}
 /* integrate: швы между блоками */
 .how{padding-bottom:0}
-@media(max-width:999px){.rvs{padding-bottom:calc(clamp(76px,11vw,150px) - 30px)}}
+@media(max-width:999px){.rvs{padding-bottom:calc(clamp(60px,8vw,112px) - 24px)}}
 @media(min-width:960px){.pr .top{align-items:flex-start}}
