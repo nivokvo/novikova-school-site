@@ -99,7 +99,8 @@ if(aud){const tabs=$$('[role=tab]',aud),pans=$$('.ap',aud),rail=$('.aud-l',aud),
  stage.addEventListener('click',e=>{if(!fine)return;const r=stage.getBoundingClientRect();sel(ai+(e.clientX-r.left>r.width/2?1:-1))})}
 /* рукописное «фотографии» по ширине обычного, чтобы не было дырки перед «на» */
 const fitB=()=>{const a=$('.mw .a'),b=$('.mw .b');if(!a||!b)return;b.style.fontSize='';const r=a.getBoundingClientRect().width/b.getBoundingClientRect().width;if(r>0&&isFinite(r))b.style.fontSize=Math.min(1.4,.92*r).toFixed(3)+'em'};
-document.fonts.ready.then(fitB);addEventListener('resize',fitB);
+// только при смене ширины: высота меняется, когда Safari сворачивает панели
+let fbw=innerWidth;document.fonts.ready.then(fitB);addEventListener('resize',()=>{if(innerWidth!==fbw){fbw=innerWidth;fitB()}});
 /* hero: смена фото + морф слова */
 // у каждого кадра свой круг, старт со сдвигом, чтобы кадры не менялись разом: соседние в паре на полкруга, пары ещё на 767 мс
 const hfr=$$('#arch .hf');

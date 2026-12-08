@@ -99,7 +99,8 @@ p{text-wrap:pretty}
 @media(max-width:759px){.hc{width:80px;padding:4px 4px 18px;translate:0 30%}.hero .ht{padding-top:56px}.stamp{width:68px;height:68px}}
 @media(min-width:760px){.hc{width:150px;padding:8px 8px 32px}.stamp{width:100px;height:100px}.hero .ht{padding-top:84px}}
 @media(min-width:960px){.hc{width:144px;padding:8px 8px 30px}.stamp{width:96px;height:96px}.hero .ht{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:5vw;align-items:end;padding-top:clamp(84px,6.6vw,110px)}.hero .ht h1{grid-row:span 3;font-size:clamp(44px,4.8vw,80px)}.hero .lead{margin-top:0}}
-@media(max-width:759px) and (max-height:740px){.hero h1{font-size:clamp(30px,8.4vw,40px)}.hero .lead{margin:10px 0 16px;font-size:15.5px}}
+/* кегль не зависит от высоты окна: Safari при прокрутке сворачивает панели, и «на» прыгал на другую строку */
+@media(max-width:759px){.hero h1{font-size:clamp(30px,8.4vw,40px)}.hero .lead{margin:10px 0 16px;font-size:15.5px}}
 /* marquee */
 .mq{background:var(--ink);color:var(--paper);padding:18px 0;overflow:hidden;contain:paint}
 .mqt{display:flex;white-space:nowrap;font:italic 300 clamp(34px,5.6vw,64px)/1.25 var(--serif)}
@@ -113,12 +114,17 @@ p{text-wrap:pretty}
 .ab-h{grid-area:h;font-size:clamp(60px,12vw,132px);line-height:.9;margin:0 0 calc(-.4em - clamp(26px,4vw,40px));max-width:none;display:grid;justify-items:start;position:relative;z-index:2;pointer-events:none}
 .ab-h .t1{font-weight:300;letter-spacing:-.035em}
 .sig{display:block;font-family:var(--hand);color:var(--red);font-size:1.18em;line-height:1.05;margin:-.12em 0 -.18em .32em;padding:0 .12em .1em;-webkit-text-stroke:.5px currentColor;letter-spacing:0}
-.ab-h .sig{text-shadow:0 0 .1em rgba(241,236,227,.45),0 0 .03em rgba(241,236,227,.8)}
+.ab-h .sig{text-shadow:0 0 1px rgba(241,236,227,.75),0 0 3px rgba(241,236,227,.3)}
 .js .sig{clip-path:inset(-40% 100% -60% -12%);opacity:.2}
 .sig.in{clip-path:inset(-40% -12% -60% -12%);opacity:1;transition:clip-path 2.1s cubic-bezier(.6,.05,.25,1) .15s,opacity .5s .15s}
 .ab-ph{grid-area:ph;margin:0;position:relative;width:min(84%,420px);justify-self:start}
 @media(max-width:899px){.ab{padding-top:36px}.ab-ph{width:min(64%,270px)}.ab-ph .frame{padding:8px 8px 38px}}
 .ab-ph .frame{background:#fbf8f2;padding:10px 10px 48px;border-radius:4px;box-shadow:0 46px 70px -46px rgba(60,40,20,.65),0 1px 0 rgba(28,26,22,.06);transform:rotate(-2.2deg);overflow:hidden}
+/* телефон: рядом с уменьшенным портретом второй полароид с работой Тани, поверх угла, чтобы справа не было пустоты */
+.ab-x{display:none}
+@media(max-width:759px){.ab-x{display:block;position:absolute;z-index:1;width:52%;left:95%;top:42%;rotate:5deg;background:#fbf8f2;padding:5px 5px 22px;border-radius:3px;box-shadow:0 18px 30px -16px rgba(40,26,10,.5),0 1px 2px rgba(40,26,10,.12);pointer-events:none}.ab-x img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:1px}}
+/* планшет: заголовок сверху, портрет и текст в две колонки */
+@media(min-width:760px) and (max-width:899px){.ab-g{grid-template-columns:270px minmax(0,1fr);grid-template-areas:"h h" "ph t" "q q";align-items:start}.ab-ph{width:100%}.ab-h{margin:0 0 6px}}
 .ab-ph .pic{overflow:hidden;border-radius:2px}.ab-ph .pic img{width:100%;aspect-ratio:3/4;object-fit:cover;scale:1.1}
 .ab-t{grid-area:t}
 .ab-lead{font-size:clamp(17px,1.6vw,21px);line-height:1.55;max-width:42ch}
@@ -131,6 +137,12 @@ p{text-wrap:pretty}
 .ab-q::after{content:"Таня";display:block;margin-top:14px;text-align:right;font-size:.95em;line-height:1;color:#4a2e2a;-webkit-text-stroke:.3px currentColor}
 @media(min-width:760px) and (max-width:899px){.ab-q{width:min(100%,440px)}}
 @media(min-width:900px){.ab-g{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);grid-template-areas:"ph h" "ph t" "q q";align-items:start}.ab-q{padding:56px 64px 44px}.ab-ph{width:100%;max-width:470px;justify-self:center;margin-top:calc(clamp(76px,8.6vw,132px)*1.2)}.ab-h{font-size:clamp(76px,8.6vw,132px);margin:0 0 0 -2.7em}.ab-h .t1{margin-left:2.7em}}
+/* R08: цитата как письмо: лист, сложенный втрое (сгибы между строк), в углу марка с работой Тани и штемпель гашения */
+.ab-q{--perf:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 80'%3E%3Cmask id='m'%3E%3Crect width='64' height='80' fill='%23fff'/%3E%3Cg fill='%23000'%3E%3Ccircle cx='0' cy='0' r='2.4'/%3E%3Ccircle cx='0' cy='80' r='2.4'/%3E%3Ccircle cx='8' cy='0' r='2.4'/%3E%3Ccircle cx='8' cy='80' r='2.4'/%3E%3Ccircle cx='16' cy='0' r='2.4'/%3E%3Ccircle cx='16' cy='80' r='2.4'/%3E%3Ccircle cx='24' cy='0' r='2.4'/%3E%3Ccircle cx='24' cy='80' r='2.4'/%3E%3Ccircle cx='32' cy='0' r='2.4'/%3E%3Ccircle cx='32' cy='80' r='2.4'/%3E%3Ccircle cx='40' cy='0' r='2.4'/%3E%3Ccircle cx='40' cy='80' r='2.4'/%3E%3Ccircle cx='48' cy='0' r='2.4'/%3E%3Ccircle cx='48' cy='80' r='2.4'/%3E%3Ccircle cx='56' cy='0' r='2.4'/%3E%3Ccircle cx='56' cy='80' r='2.4'/%3E%3Ccircle cx='64' cy='0' r='2.4'/%3E%3Ccircle cx='64' cy='80' r='2.4'/%3E%3Ccircle cx='0' cy='0' r='2.4'/%3E%3Ccircle cx='64' cy='0' r='2.4'/%3E%3Ccircle cx='0' cy='8' r='2.4'/%3E%3Ccircle cx='64' cy='8' r='2.4'/%3E%3Ccircle cx='0' cy='16' r='2.4'/%3E%3Ccircle cx='64' cy='16' r='2.4'/%3E%3Ccircle cx='0' cy='24' r='2.4'/%3E%3Ccircle cx='64' cy='24' r='2.4'/%3E%3Ccircle cx='0' cy='32' r='2.4'/%3E%3Ccircle cx='64' cy='32' r='2.4'/%3E%3Ccircle cx='0' cy='40' r='2.4'/%3E%3Ccircle cx='64' cy='40' r='2.4'/%3E%3Ccircle cx='0' cy='48' r='2.4'/%3E%3Ccircle cx='64' cy='48' r='2.4'/%3E%3Ccircle cx='0' cy='56' r='2.4'/%3E%3Ccircle cx='64' cy='56' r='2.4'/%3E%3Ccircle cx='0' cy='64' r='2.4'/%3E%3Ccircle cx='64' cy='64' r='2.4'/%3E%3Ccircle cx='0' cy='72' r='2.4'/%3E%3Ccircle cx='64' cy='72' r='2.4'/%3E%3Ccircle cx='0' cy='80' r='2.4'/%3E%3Ccircle cx='64' cy='80' r='2.4'/%3E%3C/g%3E%3C/mask%3E%3Crect width='64' height='80' fill='%23fff' mask='url%28%23m%29'/%3E%3C/svg%3E");--pm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cg fill='none' stroke='%231c1a16' stroke-opacity='.62' stroke-width='1.3'%3E%3Ccircle cx='36' cy='44' r='24'/%3E%3Ccircle cx='36' cy='44' r='19'/%3E%3Cpath d='M66 34q6-4 12 0t12 0 12 0 12 0M66 44q6-4 12 0t12 0 12 0 12 0M66 54q6-4 12 0t12 0 12 0 12 0'/%3E%3C/g%3E%3C/svg%3E");position:relative}
+.ab-q::before{content:"";position:absolute;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(60,40,20,.18))}
+.ab-q::after{font-size:1.1em}
+@media(max-width:899px){.ab-q{padding-top:108px;background:linear-gradient(rgba(60,40,20,.09) 50%,rgba(255,255,255,.8) 50%) 0 100px/100% 2px no-repeat,linear-gradient(rgba(60,40,20,.09) 50%,rgba(255,255,255,.8) 50%) 0 calc(108px + 3em - 3px)/100% 2px no-repeat,linear-gradient(rgba(60,40,20,.07),rgba(60,40,20,0) 55%,rgba(255,255,255,.22)) 0 100px/100% calc(3em + 4px) no-repeat,#fbf8f2 url(img/grain2.png)}.ab-q::before{top:14px;right:22px;width:105px;height:75px;background:var(--pm) left center/112px 75px no-repeat,url(img/p/017.avif) right 4px top 5px/52px 65px no-repeat,var(--perf) right center/60px 75px no-repeat}}
+@media(min-width:900px){.ab-q{padding-top:128px;background:linear-gradient(rgba(60,40,20,.09) 50%,rgba(255,255,255,.8) 50%) 0 120px/100% 2px no-repeat,linear-gradient(rgba(60,40,20,.09) 50%,rgba(255,255,255,.8) 50%) 0 calc(128px + 3em - 3px)/100% 2px no-repeat,linear-gradient(rgba(60,40,20,.05),rgba(60,40,20,0) 55%,rgba(255,255,255,.22)) 0 120px/100% calc(3em + 4px) no-repeat,#fbf8f2 url(img/grain2.png)}.ab-q::before{top:18px;right:34px;width:126px;height:90px;background:var(--pm) left center/135px 90px no-repeat,url(img/p/017.avif) right 4px top 5px/64px 80px no-repeat,var(--perf) right center/72px 90px no-repeat}}
 .brands{margin-top:clamp(60px,8vw,110px);border-block:1px solid var(--line);padding:16px 0;overflow:hidden;contain:paint;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .brands .mqt{font:italic 400 clamp(24px,3vw,34px)/1.3 var(--serif);color:var(--ink2)}
 .brands .mqt>span::after{background:var(--line)}
@@ -452,7 +464,14 @@ main{background:var(--paper) url(img/grain2.png)}
 .btn{font:500 20px/1 var(--serif);letter-spacing:.01em;gap:10px;padding:0 34px}
 .btn.xl{padding:0 46px}
 .pill{font:500 18px/1 var(--serif);padding:0 22px}
-.chips{font:400 17px/1.2 var(--serif)}
+/* R09: подзаголовок антиквой-курсивом; факты под кнопками списком с линейками, не пилюлями */
+.hero .lead{font:italic 400 clamp(19px,1.7vw,24px)/1.3 var(--serif);color:var(--ink);margin-bottom:28px}
+@media(max-width:759px){.hero .lead{font-size:18px;line-height:1.25;margin:14px 0 16px}}
+.chips{display:none;gap:0;margin-top:32px;font:400 14px/1.4 var(--sans);color:var(--ink2);max-width:420px}
+@media(min-width:760px){.chips{display:grid}}
+.chips li{padding:9px 0;box-shadow:none;border-radius:0;border-top:1px solid rgba(28,26,22,.22);display:flex;gap:12px;align-items:baseline}
+.chips li:last-child{border-bottom:1px solid rgba(28,26,22,.22)}
+.chips li::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--red);translate:0 -2px}
 .seg span{font-family:var(--serif);font-size:18px}
 @media(max-width:899px){.aud-l button{font:400 18px/1 var(--serif)}}
 /* отзывы на компе: три колонки без дыр */
