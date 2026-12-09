@@ -82,6 +82,33 @@ pd.addEventListener('close',()=>{root.style.overflow='';lenis&&lenis.start();pdP
 pd.addEventListener('cancel',e=>{e.preventDefault();closePay()});
 pd.addEventListener('click',e=>{if(e.target===pd)closePay()});
 $('.pdx',pd).onclick=closePay;
+/* 09.12 Таня: PDF программы только после заявки (имя, телефон, ник в Telegram). LEAD_URL: куда слать заявки (POST JSON); пусто = только в localStorage */
+const LEAD_URL='';
+const sendLead=d=>{d.page=location.href;d.at=new Date().toISOString();try{const a=JSON.parse(localStorage.getItem('ns_leads')||'[]');a.push(d);localStorage.setItem('ns_leads',JSON.stringify(a))}catch(e){}
+ if(LEAD_URL)try{fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d),keepalive:true}).catch(()=>{})}catch(e){}};
+const pg=$('#pg'),pgf=$('#pgf'),pgok=$('#pgok');let pgPrev=null;
+const pgClose=()=>{if(!pg.open||pg.classList.contains('out'))return;const end=()=>{pg.classList.remove('out');pg.close()};if(rm){end();return}pg.classList.add('out');const f=e=>{if(e.target!==pg)return;pg.removeEventListener('animationend',f);end()};pg.addEventListener('animationend',f)};
+if(pg){pg.addEventListener('close',()=>{root.style.overflow='';lenis&&lenis.start();pgPrev&&pgPrev.focus&&pgPrev.focus({preventScroll:true})});
+ pg.addEventListener('cancel',e=>{e.preventDefault();pgClose()});pg.addEventListener('click',e=>{if(e.target===pg)pgClose()});$('.pdx',pg).onclick=pgClose;
+ $$('[data-gate]').forEach(a=>a.addEventListener('click',e=>{let ok=false;try{ok=localStorage.getItem('ns_pdf')==='1'}catch(x){}if(ok)return;e.preventDefault();pgPrev=a;pgf.hidden=false;pgok.hidden=true;pg.showModal();pg.scrollTop=0;root.style.overflow='hidden';lenis&&lenis.stop()}));
+ const pchk=i=>{const v=i.value.trim();let ok=i.type==='checkbox'?i.checked:!!v;if(ok&&i.name==='phone')ok=v.replace(/[^0-9]/g,'').length>=9;if(ok&&i.name==='tg')ok=/^@?[A-Za-z0-9_]{4,}$/.test(v)||/^[+]?[0-9 ()-]{9,}$/.test(v);(i.closest('label')||i).classList.toggle('bad',!ok);i.setAttribute('aria-invalid',ok?'false':'true');return ok};
+ pgf.addEventListener('input',e=>{if(pgf.classList.contains('tried')&&e.target.required)pchk(e.target)});
+ pgf.addEventListener('submit',e=>{e.preventDefault();pgf.classList.add('tried');const bad=$$('[required]',pgf).filter(i=>!pchk(i));if(bad.length){bad[0].focus();return}
+  const F=n=>pgf.elements.namedItem(n).value.trim();sendLead({type:'program_pdf',name:F('name'),phone:F('phone'),tg:F('tg')});try{localStorage.setItem('ns_pdf','1')}catch(x){}
+  goal('lead_pdf');window.open('program.pdf','_blank','noopener');pgf.hidden=true;pgok.hidden=false;pgok.focus({preventScroll:true})})}
+/* видео-знакомство и бесплатный фрагмент: пока ролика нет, кнопка честно говорит «скоро» */
+
+/* 10.12 Глеб: финал цепляется целиком. Остановился, когда финал виден больше чем на четверть по ходу вниз — доезжаем до конца; по ходу вверх и видно меньше 3/4 — уводим финал из кадра */
+const ftr=$('footer');
+if(ftr&&fine&&!rm){let tm=0,ly=scrollY,dir=1,busy=false;
+ const go=t=>{busy=true;if(lenis)lenis.scrollTo(t,{duration:.9,easing:x=>1-Math.pow(1-x,3),onComplete:()=>{busy=false}});else{scrollTo({top:t,behavior:'smooth'});setTimeout(()=>{busy=false},900)}};
+ const snap=()=>{if(busy||document.querySelector('dialog[open]'))return;const vh=innerHeight,max=root.scrollHeight-vh,y=scrollY,vis=vh-ftr.getBoundingClientRect().top;if(vis<=0||y>=max-2)return;
+  if(dir>0&&vis>vh*.25)go(max);else if(dir<0&&vis<vh*.75)go(max-ftr.offsetHeight);else if(dir<0)go(max)};
+ addEventListener('scroll',()=>{const y=scrollY;if(y!==ly)dir=y>ly?1:-1;ly=y;clearTimeout(tm);if(!busy)tm=setTimeout(snap,160)},{passive:true})}
+$$('[data-video]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.video;if(v){window.open(v,'_blank','noopener');return}
+ const t=b.querySelector('.vd-s');const old=t?t.textContent:b.textContent;b.classList.add('soon');if(t)t.textContent='Таня снимает видео, совсем скоро оно будет здесь';else b.textContent='Фрагмент урока появится совсем скоро';
+ clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('soon');if(t)t.textContent=old;else b.textContent=old},2600)}));
+
 /* кому подойдёт: вкладки с фото, сами листаются по полоске */
 const aud=$('#aud');
 if(aud){const tabs=$$('[role=tab]',aud),pans=$$('.ap',aud),rail=$('.aud-l',aud),stage=$('.aud-s',aud);let ai=0,vis=false,hov=false;
