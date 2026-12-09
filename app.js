@@ -141,7 +141,7 @@ if(!rm){
 const rvs=$$('.rv');
 if(G&&ST&&!rm){
  ST.batch(rvs,{start:'top 90%',once:true,onEnter:els=>G.to(els,{opacity:1,y:0,duration:.8,ease:'expo.out',stagger:.07,onComplete:()=>els.forEach(e=>e.classList.add('in'))})});
- G.from('.ht > *',{y:26,opacity:0,duration:.9,ease:'expo.out',stagger:.07,delay:.05});
+ G.from('.hl > *, .hx > *',{y:26,opacity:0,duration:.9,ease:'expo.out',stagger:.07,delay:.05});
  G.from('.hv',{y:40,opacity:0,duration:1,ease:'expo.out'});
  $$('[data-sp]').forEach(e=>G.to(e,{yPercent:+e.dataset.sp,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}}));
  $$('[data-par]').forEach(im=>G.fromTo(im,{yPercent:-4},{yPercent:4,ease:'none',scrollTrigger:{trigger:im.parentElement,scrub:true}}));
