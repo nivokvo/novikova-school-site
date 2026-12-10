@@ -774,6 +774,6 @@ footer>.wrap{justify-content:flex-start}footer>.wrap>h2{margin-top:auto}footer .
 /* 10.12 Глеб: на телефоне финал = ровно один экран (фото+текст+кнопка), ниже юр. блок; экран цепляется снапом */
 @media(max-width:899px){footer{min-height:0}footer>.wrap{flex:none}footer .bgp{height:clamp(200px,calc(100svh - var(--hdh) - var(--ft,440px)),100vw)}footer .cta{margin-bottom:24px}}
 @media(max-width:899px) and (max-height:720px){footer h2{font-size:clamp(26px,7.4vw,34px)}footer .fl{font-size:17px;margin-top:10px}footer .cta{margin-top:16px}}
-@media(hover:none) and (pointer:coarse){html.fsn{scroll-snap-type:y proximity;scroll-padding-top:0}[id]{scroll-margin-top:84px}footer{scroll-snap-align:start;scroll-margin-top:0}footer .fi{scroll-snap-align:end}}
+@media(hover:none) and (pointer:coarse){[id]{scroll-margin-top:84px}footer{scroll-margin-top:0}}
 @media(max-width:899px){footer .bgp{height:clamp(200px,calc(100svh - var(--hdh) - var(--ft,440px)),140vw)}}
 @media(max-width:899px){footer{padding-bottom:0}footer .fi{padding-bottom:calc(14px + env(safe-area-inset-bottom))}}

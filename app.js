@@ -102,8 +102,6 @@ if(pg){pg.addEventListener('close',()=>{root.style.overflow='';lenis&&lenis.star
   goal('lead_pdf');window.open('program.pdf','_blank','noopener');pgf.hidden=true;pgok.hidden=false;pgok.focus({preventScroll:true})})}
 /* видео-знакомство и бесплатный фрагмент: пока ролика нет, кнопка честно говорит «скоро» */
 
-/* телефон: снап включён, только когда финал занял нижнюю треть экрана (html.fsn), иначе iOS гасит инерцию на всей странице */
-{const f=$('footer');if(f&&'IntersectionObserver'in window)new IntersectionObserver(([e])=>root.classList.toggle('fsn',e.isIntersecting),{rootMargin:'0px 0px -35% 0px'}).observe(f)}
 /* 10.12 Глеб: финал цепляется целиком. Остановился, когда финал виден больше чем на четверть по ходу вниз — доезжаем до конца; по ходу вверх и видно меньше 3/4 — уводим финал из кадра */
 const ftr=$('footer');
 if(ftr&&fine&&!rm){let tm=0,ly=scrollY,dir=1,busy=false;
@@ -111,6 +109,18 @@ if(ftr&&fine&&!rm){let tm=0,ly=scrollY,dir=1,busy=false;
  const snap=()=>{if(busy||document.querySelector('dialog[open]'))return;const vh=innerHeight,max=root.scrollHeight-vh,y=scrollY,vis=vh-ftr.getBoundingClientRect().top;if(vis<=0||y>=max-2)return;
   if(dir>0&&vis>vh*.25)go(max);else if(dir<0&&vis<vh*.75)go(max-ftr.offsetHeight);else if(dir<0)go(max)};
  addEventListener('scroll',()=>{const y=scrollY;if(y!==ly)dir=y>ly?1:-1;ly=y;clearTimeout(tm);if(!busy)tm=setTimeout(snap,160)},{passive:true})}
+/* телефон: магнит к финалу вместо CSS-снапа (снап, включённый посреди жеста, iOS не ловил, а на всей странице гасил инерцию).
+   Когда скролл совсем остановился (палец убран, инерция кончилась): по ходу вниз и финал занял ≥40% экрана — плавно доводим верх финала к верху экрана; по ходу вверх, но финал ещё почти весь на экране — возвращаем. Юр. блок ниже финала не трогаем */
+if(ftr&&!fine&&!rm){let tm=0,ly=scrollY,dir=1,touch=false,raf=0,busy=false;
+ const stop=()=>{if(raf){cancelAnimationFrame(raf);raf=0;busy=false}};
+ const go=T=>{const y0=scrollY,d=T-y0,dur=Math.min(700,380+Math.abs(d)*.45),t0=performance.now();busy=true;
+  const f=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);scrollTo(0,y0+d*e);if(k<1)raf=requestAnimationFrame(f);else{raf=0;busy=false;ly=scrollY}};raf=requestAnimationFrame(f)};
+ const snap=()=>{if(touch||busy||document.querySelector('dialog[open]'))return;const vh=innerHeight,top=ftr.getBoundingClientRect().top,vis=vh-top;if(top<=1||vis<=0)return;
+  if(dir>0&&vis>=vh*.4)go(scrollY+top);else if(dir<0&&top<vh*.22)go(scrollY+top)};
+ addEventListener('touchstart',()=>{touch=true;stop();clearTimeout(tm)},{passive:true});
+ addEventListener('touchend',()=>{touch=false;clearTimeout(tm);tm=setTimeout(snap,140)},{passive:true});
+ addEventListener('touchcancel',()=>{touch=false},{passive:true});
+ addEventListener('scroll',()=>{if(busy)return;const y=scrollY;if(y!==ly)dir=y>ly?1:-1;ly=y;clearTimeout(tm);tm=setTimeout(snap,140)},{passive:true})}
 $$('[data-video]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.video;if(v){window.open(v,'_blank','noopener');return}
  const t=b.querySelector('.vd-s');const old=t?t.textContent:b.textContent;b.classList.add('soon');if(t)t.textContent='Таня снимает видео, совсем скоро оно будет здесь';else b.textContent='Фрагмент урока появится совсем скоро';
  clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('soon');if(t)t.textContent=old;else b.textContent=old},2600)}));
