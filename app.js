@@ -109,18 +109,26 @@ if(ftr&&fine&&!rm){let tm=0,ly=scrollY,dir=1,busy=false;
  const snap=()=>{if(busy||document.querySelector('dialog[open]'))return;const vh=innerHeight,max=root.scrollHeight-vh,y=scrollY,vis=vh-ftr.getBoundingClientRect().top;if(vis<=0||y>=max-2)return;
   if(dir>0&&vis>vh*.25)go(max);else if(dir<0&&vis<vh*.75)go(max-ftr.offsetHeight);else if(dir<0)go(max)};
  addEventListener('scroll',()=>{const y=scrollY;if(y!==ly)dir=y>ly?1:-1;ly=y;clearTimeout(tm);if(!busy)tm=setTimeout(snap,160)},{passive:true})}
-/* телефон: магнит к финалу вместо CSS-снапа (снап, включённый посреди жеста, iOS не ловил, а на всей странице гасил инерцию).
-   Когда скролл совсем остановился (палец убран, инерция кончилась): по ходу вниз и финал занял ≥40% экрана — плавно доводим верх финала к верху экрана; по ходу вверх, но финал ещё почти весь на экране — возвращаем. Юр. блок ниже финала не трогаем */
-if(ftr&&!fine&&!rm){let tm=0,ly=scrollY,dir=1,touch=false,raf=0,busy=false;
- const stop=()=>{if(raf){cancelAnimationFrame(raf);raf=0;busy=false}};
- const go=T=>{const y0=scrollY,d=T-y0,dur=Math.min(700,380+Math.abs(d)*.45),t0=performance.now();busy=true;
-  const f=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);scrollTo(0,y0+d*e);if(k<1)raf=requestAnimationFrame(f);else{raf=0;busy=false;ly=scrollY}};raf=requestAnimationFrame(f)};
- const snap=()=>{if(touch||busy||document.querySelector('dialog[open]'))return;const vh=innerHeight,top=ftr.getBoundingClientRect().top,vis=vh-top;if(top<=1||vis<=0)return;
-  if(dir>0&&vis>=vh*.4)go(scrollY+top);else if(dir<0&&top<vh*.22)go(scrollY+top)};
+/* телефон: магнит к финалу вместо CSS-снапа (снап, включённый посреди жеста, iOS не ловит, а на всей странице гасит инерцию).
+   1) летит вниз по инерции и финал показался на четверть экрана — ловим на лету: инерцию гасим (overflow:hidden на миг), доводим верх финала к верху экрана с той же скоростью, плавно тормозя;
+   2) скролл остановился: вниз и финал ≥25% — доводим; пролетел финал, начав выше него, — возвращаем; вверх, но финал почти весь виден — возвращаем. Юр. блок ниже финала — отдельным жестом из финала */
+if(ftr&&!fine&&!rm){let tm=0,ly=scrollY,lt=performance.now(),v=0,dir=1,touch=false,raf=0,busy=false,armed=false;
+ const fTop=()=>ftr.getBoundingClientRect().top;
+ const unlock=()=>{root.style.overflow=''};
+ const stop=()=>{if(raf){cancelAnimationFrame(raf);raf=0}busy=false;unlock()};
+ const go=(T,v0)=>{const y0=scrollY,d=T-y0;if(Math.abs(d)<1)return;const dur=v0?Math.max(280,Math.min(750,3*Math.abs(d)/v0)):Math.min(700,380+Math.abs(d)*.45),t0=performance.now();busy=true;armed=false;clearTimeout(tm);
+  root.style.overflow='hidden';
+  const f=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);scrollTo(0,y0+d*e);if(k<1)raf=requestAnimationFrame(f);else{raf=0;busy=false;unlock();ly=scrollY}};raf=requestAnimationFrame(f)};
+ const snap=()=>{if(touch||busy||document.querySelector('dialog[open]'))return;const vh=innerHeight,top=fTop(),vis=vh-top,T=scrollY+top;
+  if(top<=1){if(armed&&dir>0&&top>-vh)go(T);armed=false;return}
+  if(vis<=0)return;
+  if(dir>0&&vis>=vh*.25)go(T);else if(dir<0&&top<vh*.22)go(T)};
  addEventListener('touchstart',()=>{touch=true;stop();clearTimeout(tm)},{passive:true});
- addEventListener('touchend',()=>{touch=false;clearTimeout(tm);tm=setTimeout(snap,140)},{passive:true});
+ addEventListener('touchend',()=>{touch=false;armed=fTop()>1;clearTimeout(tm);tm=setTimeout(snap,140)},{passive:true});
  addEventListener('touchcancel',()=>{touch=false},{passive:true});
- addEventListener('scroll',()=>{if(busy)return;const y=scrollY;if(y!==ly)dir=y>ly?1:-1;ly=y;clearTimeout(tm);tm=setTimeout(snap,140)},{passive:true})}
+ addEventListener('scroll',()=>{if(busy)return;const y=scrollY,t=performance.now(),dt=t-lt;if(y!==ly){dir=y>ly?1:-1;if(dt>0&&dt<100)v=v*.5+Math.abs(y-ly)/dt*.5}ly=y;lt=t;
+  if(!touch&&armed&&dir>0&&!document.querySelector('dialog[open]')){const top=fTop();if(top>1&&top<=innerHeight*.75){go(scrollY+top,Math.max(v,.6));return}}
+  clearTimeout(tm);tm=setTimeout(snap,140)},{passive:true})}
 $$('[data-video]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.video;if(v){window.open(v,'_blank','noopener');return}
  const t=b.querySelector('.vd-s');const old=t?t.textContent:b.textContent;b.classList.add('soon');if(t)t.textContent='Таня снимает видео, совсем скоро оно будет здесь';else b.textContent='Фрагмент урока появится совсем скоро';
  clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('soon');if(t)t.textContent=old;else b.textContent=old},2600)}));
