@@ -110,20 +110,23 @@ if(ftr&&fine&&!rm){let tm=0,ly=scrollY,dir=1,busy=false;
   if(dir>0&&vis>vh*.25)go(max);else if(dir<0&&vis<vh*.75)go(max-ftr.offsetHeight);else if(dir<0)go(max)};
  addEventListener('scroll',()=>{const y=scrollY;if(y!==ly)dir=y>ly?1:-1;ly=y;clearTimeout(tm);if(!busy)tm=setTimeout(snap,160)},{passive:true})}
 /* телефон: страница кончается на финале (юр. блок свёрнут). Свайп с разгона упирается в финал как в конец страницы.
-   Юр. блок: уже стоишь в самом конце и ещё раз тянешь вверх — отпустил, блок выезжает снизу. Ушёл от финала вверх — снова свёрнут */
-if(ftr&&!fine){const fi=$('.fi',ftr);if(fi){let sy=0,armed=false,pull=false,open=true;
+   Юр. блок: уже стоишь в самом конце и ещё раз тянешь вверх — отпустил: блок раскрывается сразу (он ниже экрана, ничего не прыгает), страница нативно доезжает вниз, строки проявляются (только transform/opacity — без пересчёта раскладки на кадр).
+   Листаешь вверх — строки гаснут, блок ушёл за низ экрана — свёрнут, страница снова кончается на финале */
+if(ftr&&!fine){const fi=$('.fi',ftr);if(fi){let sy=0,armed=false,pull=false,touching=false,open=true,until=0,ly=scrollY;
  const atEnd=()=>scrollY>=root.scrollHeight-innerHeight-3;
- const hide=()=>{if(!open)return;open=false;fi.classList.add('fz')};
- const show=(scroll)=>{if(open)return;open=true;fi.classList.remove('fz');if(rm){if(scroll)scrollTo(0,root.scrollHeight);return}
-  const cs=getComputedStyle(fi),h=fi.offsetHeight,t0=performance.now(),D=460;
-  fi.animate([{height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0},{height:h+'px',paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,opacity:1}],{duration:D,easing:'cubic-bezier(.16,1,.3,1)'});
-  if(scroll){const f=t=>{scrollTo(0,root.scrollHeight-innerHeight);if(t-t0<D+40)requestAnimationFrame(f)};requestAnimationFrame(f)}};
+ const toEnd=()=>scrollTo({top:root.scrollHeight-innerHeight,behavior:rm?'auto':'smooth'});
+ const hide=()=>{if(!open)return;open=false;fi.classList.remove('in','out');fi.classList.add('fz')};
+ const show=scroll=>{if(open)return;open=true;fi.classList.remove('fz','out');void fi.offsetHeight;fi.classList.add('in');until=performance.now()+1000;ly=scrollY;
+  if(scroll){requestAnimationFrame(toEnd);setTimeout(()=>{if(open&&!touching&&!atEnd())toEnd()},420)}};
  hide();
- addEventListener('touchstart',e=>{armed=!open&&atEnd();pull=false;sy=e.touches[0].clientY},{passive:true});
+ addEventListener('touchstart',e=>{touching=true;armed=!open&&atEnd();pull=false;sy=e.touches[0].clientY},{passive:true});
  addEventListener('touchmove',e=>{if(armed&&sy-e.touches[0].clientY>24)pull=true},{passive:true});
- addEventListener('touchend',()=>{if(armed&&pull)show(true);armed=pull=false},{passive:true});
+ const end=()=>{touching=false;if(armed&&pull)show(true);armed=pull=false};
+ addEventListener('touchend',end,{passive:true});addEventListener('touchcancel',end,{passive:true});
  fi.addEventListener('focusin',()=>show(false));
- addEventListener('scroll',()=>{if(open&&ftr.getBoundingClientRect().top>innerHeight)hide()},{passive:true})}}
+ addEventListener('scroll',()=>{const y=scrollY,d=y-ly;ly=y;if(!open||performance.now()<until)return;
+  if(fi.getBoundingClientRect().top>=innerHeight){hide();return}
+  if(d<-1&&!fi.classList.contains('out')){fi.classList.remove('in');fi.classList.add('out')}else if(d>1)fi.classList.remove('out')},{passive:true})}}
 $$('[data-video]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.video;if(v){window.open(v,'_blank','noopener');return}
  const t=b.querySelector('.vd-s');const old=t?t.textContent:b.textContent;b.classList.add('soon');if(t)t.textContent='Таня снимает видео, совсем скоро оно будет здесь';else b.textContent='Фрагмент урока появится совсем скоро';
  clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('soon');if(t)t.textContent=old;else b.textContent=old},2600)}));
