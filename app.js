@@ -45,13 +45,14 @@ onS();
 /* accordion: соседний модуль закрывается плавно одновременно с открытием, страницу не двигаем; ушёл нажатый под шапку — плавно доводим к нему */
 const EASE='cubic-bezier(.16,1,.3,1)';
 const rf=()=>{clearTimeout(rf.t);rf.t=setTimeout(()=>ST&&ST.refresh(),150)};
+// сосед выше схлопывается, а нажатая строка s стоит на месте: высоту и скролл меняем в одном кадре до отрисовки (раньше поправка шла кадром позже — строка дрожала)
+function shutHold(d,s){const ac=d.querySelector('.ac');d.classList.add('closing');let y0=s.getBoundingClientRect().top,on=true;const off=()=>{on=false};['wheel','touchstart'].forEach(e=>addEventListener(e,off,{once:true,passive:true}));
+ const fix=()=>{const y=s.getBoundingClientRect().top,dy=y-y0;if(on&&Math.abs(dy)>.1){if(lenis)lenis.scrollTo(lenis.scroll+dy,{immediate:true,force:true});else scrollTo(0,scrollY+dy)}y0=s.getBoundingClientRect().top};
+ G.fromTo(ac,{height:ac.offsetHeight,opacity:1},{height:0,opacity:0,duration:.46,ease:'power2.inOut',onUpdate:fix,onComplete:()=>{d.open=false;fix();G.set(ac,{clearProps:'height,opacity'});d.classList.remove('closing');rf()}})}
 function shut(d){const ac=d.querySelector('.ac'),h=ac.offsetHeight;d.classList.add('closing');ac.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:rm?1:460,easing:'cubic-bezier(.65,0,.35,1)'}).onfinish=()=>{d.open=false;d.classList.remove('closing');rf()}}
-// выше нажатого схлопывается сосед: держим нажатую строку на том же месте экрана, иначе она взлетает и потом падает обратно
-const hold=s=>{const t0=s.getBoundingClientRect().top,t1=performance.now();let on=true;const off=()=>{on=false};['wheel','touchstart','keydown'].forEach(e=>addEventListener(e,off,{once:true,passive:true}));
- const f=()=>{if(!on)return;const dy=s.getBoundingClientRect().top-t0;if(Math.abs(dy)>.5){if(lenis)lenis.scrollTo(scrollY+dy,{immediate:true,force:true});else scrollBy(0,dy)}if(performance.now()-t1<620)requestAnimationFrame(f)};requestAnimationFrame(f)};
 function tog(d){if(d.classList.contains('closing'))return;if(d.open){shut(d);return}
  const s=d.querySelector('summary');
- if(d.dataset.g!=='faq')$$('details.row[data-g="'+d.dataset.g+'"][open]').forEach(o=>{if(o!==d&&!o.classList.contains('closing')){shut(o);if(!rm&&(o.compareDocumentPosition(d)&4))hold(s)}});
+ if(d.dataset.g!=='faq')$$('details.row[data-g="'+d.dataset.g+'"][open]').forEach(o=>{if(o!==d&&!o.classList.contains('closing')){if(!rm&&G&&(o.compareDocumentPosition(d)&4))shutHold(o,s);else shut(o)}});
  d.open=true;const ac=d.querySelector('.ac');ac.animate([{height:'0px',opacity:0},{height:ac.scrollHeight+'px',opacity:1}],{duration:rm?1:520,easing:EASE}).onfinish=()=>{rf();if(s.getBoundingClientRect().top<bar.offsetHeight)go(s)}}
 $$('details.row').forEach(d=>{const s=d.querySelector('summary'),ac=document.createElement('div');ac.className='ac';[...d.children].filter(x=>x!==s).forEach(x=>ac.append(x));d.append(ac);s.addEventListener('click',e=>{e.preventDefault();tog(d)})});
 // фото модулей грузим заранее, пока программа подъезжает: иначе картинка декодируется прямо во время раскрытия и анимация лагает
@@ -101,8 +102,8 @@ if(pg){pg.addEventListener('close',()=>{root.style.overflow='';lenis&&lenis.star
   goal('lead_pdf');window.open('program.pdf','_blank','noopener');pgf.hidden=true;pgok.hidden=false;pgok.focus({preventScroll:true})})}
 /* видео-знакомство и бесплатный фрагмент: пока ролика нет, кнопка честно говорит «скоро» */
 
-/* телефон: снап включён только рядом с финалом (html.fsn), иначе iOS гасит инерцию на всей странице */
-{const f=$('footer');if(f&&'IntersectionObserver'in window)new IntersectionObserver(([e])=>root.classList.toggle('fsn',e.isIntersecting),{rootMargin:'100% 0px 100% 0px'}).observe(f)}
+/* телефон: снап включён, только когда финал занял нижнюю треть экрана (html.fsn), иначе iOS гасит инерцию на всей странице */
+{const f=$('footer');if(f&&'IntersectionObserver'in window)new IntersectionObserver(([e])=>root.classList.toggle('fsn',e.isIntersecting),{rootMargin:'0px 0px -35% 0px'}).observe(f)}
 /* 10.12 Глеб: финал цепляется целиком. Остановился, когда финал виден больше чем на четверть по ходу вниз — доезжаем до конца; по ходу вверх и видно меньше 3/4 — уводим финал из кадра */
 const ftr=$('footer');
 if(ftr&&fine&&!rm){let tm=0,ly=scrollY,dir=1,busy=false;
