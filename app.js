@@ -14,7 +14,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-goal]');g&
 let lenis=null;
 // ленты в prevent не держим: на компе они не скроллятся, и колесо над ними уходило в обычный скролл мимо Lenis — страница дёргалась.
 // Отдаём ленте только горизонтальный жест и только если ей есть куда листать
-const hx=t=>{const e=t&&t.closest&&t.closest('.film,.strip,.rq-list,.aud-l');return!!e&&e.scrollWidth>e.clientWidth+1};
+const hx=t=>{const e=t&&t.closest&&t.closest('.film,.strip,.rq-list');return!!e&&e.scrollWidth>e.clientWidth+1};
 if(L&&!rm&&fine)lenis=new L({lerp:.1,smoothWheel:true,prevent:n=>!!(n.closest&&n.closest('#lb,.mnav,.pd')),virtualScroll:({deltaX,deltaY,event})=>!(Math.abs(deltaX)>Math.abs(deltaY)&&hx(event.target))});
 if(G&&ST){G.registerPlugin(ST);if(lenis){lenis.on('scroll',ST.update);G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0)}}
 else if(lenis){const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf)}
@@ -111,19 +111,15 @@ $$('[data-video]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.
 
 /* кому подойдёт: вкладки с фото, сами листаются по полоске */
 const aud=$('#aud');
-if(aud){const tabs=$$('[role=tab]',aud),pans=$$('.ap',aud),rail=$('.aud-l',aud),stage=$('.aud-s',aud);let ai=0,vis=false,hov=false;
+if(aud){const cs=$$('.ac',aud),bs=cs.map(c=>$('.ah',c));let ai=0,vis=false,hov=false,ht;
  const st=()=>aud.classList.toggle('paused',!vis||hov);
- const sel=(i,focus)=>{ai=(i+tabs.length)%tabs.length;tabs.forEach((t,k)=>{const on=k===ai;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;pans[k].classList.toggle('on',on);pans[k].setAttribute('aria-hidden',!on)});
-  if(focus)tabs[ai].focus({preventScroll:true});
-  if(rail.scrollWidth>rail.clientWidth+2)rail.scrollTo({left:tabs[ai].offsetLeft-(rail.clientWidth-tabs[ai].offsetWidth)/2,behavior:rm?'auto':'smooth'})};
- tabs.forEach((t,k)=>t.onclick=()=>sel(k));
- aud.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d&&e.target.closest('[role=tab]')){e.preventDefault();sel(ai+d,true)}});
+ const sel=(i,focus)=>{ai=(i+cs.length)%cs.length;cs.forEach((c,k)=>{const on=k===ai;c.classList.toggle('on',on);bs[k].setAttribute('aria-expanded',on)});if(focus)bs[ai].focus({preventScroll:true})};
+ cs.forEach((c,k)=>{c.addEventListener('click',()=>sel(k));if(fine)c.addEventListener('pointerenter',()=>{clearTimeout(ht);ht=setTimeout(()=>sel(k),160)})});
+ aud.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d&&e.target.closest('.ah')){e.preventDefault();sel(ai+d,true)}});
  aud.addEventListener('animationend',e=>{if(e.animationName==='fillx')sel(ai+1)});
- if(fine){aud.addEventListener('pointerenter',()=>{hov=true;st()});aud.addEventListener('pointerleave',()=>{hov=false;st()})}
+ if(fine){aud.addEventListener('pointerenter',()=>{hov=true;st()});aud.addEventListener('pointerleave',()=>{hov=false;clearTimeout(ht);st()})}
  new IntersectionObserver(([en])=>{vis=en.isIntersecting;st()},{threshold:.35}).observe(aud);st();
- let sx=0,sy=0;stage.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
- stage.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))sel(ai+(dx<0?1:-1))},{passive:true});
- stage.addEventListener('click',e=>{if(!fine)return;const r=stage.getBoundingClientRect();sel(ai+(e.clientX-r.left>r.width/2?1:-1))})}
+}
 /* рукописное «фотографии» по ширине обычного, чтобы не было дырки перед «на» */
 const fitB=()=>{const a=$('.mw .a'),b=$('.mw .b');if(!a||!b)return;b.style.fontSize='';const r=a.getBoundingClientRect().width/b.getBoundingClientRect().width;if(r>0&&isFinite(r))b.style.fontSize=Math.min(1.4,.92*r).toFixed(3)+'em'};
 // только при смене ширины: высота меняется, когда Safari сворачивает панели
@@ -172,12 +168,12 @@ $$('#film').forEach(fm=>{let dn=false,sx=0,sl=0,mv=0;
 /* отзывы на компе: три колонки, карточка встаёт в самую короткую, без дыр */
 const rl=$('.rq-list'),rqs=$$('.rq',rl);
 function layR(){if(innerWidth<1000){if(rl.classList.contains('mz')){rl.classList.remove('mz');rl.style.height='';rqs.forEach(c=>c.style.cssText='')}return}
- rl.classList.add('mz');const cs=getComputedStyle(rl),pl=parseFloat(cs.paddingLeft),pt=parseFloat(cs.paddingTop),W=rl.clientWidth-pl-parseFloat(cs.paddingRight),gx=40,gy=56,cw=(W-gx*2)/3,hs=[0,60,0];
+ rl.classList.add('mz');const cs=getComputedStyle(rl),pl=parseFloat(cs.paddingLeft),pt=parseFloat(cs.paddingTop),W=rl.clientWidth-pl-parseFloat(cs.paddingRight),gx=40,gy=56,cw=(W-gx*2)/3,hs=[0,0,0];
  rqs.forEach(c=>c.style.width=cw+'px');
  // 6 карточек: перебираем все 3^6 раскладок по колонкам (порядок внутри колонки как в разметке), берём самую ровную по низу
  const hh=rqs.map(c=>c.offsetHeight+gy),N=rqs.length;let best=null,bd=1/0;
  for(let m=0;m<3**N;m++){const s=hs.slice();let x=m;const a=[];for(let k=0;k<N;k++){a.push(x%3);s[x%3]+=hh[k];x=(x/3)|0}const d=Math.max(...s)-Math.min(...s);if(d<bd){bd=d;best=a}}
- const fin=hs.slice();best.forEach((i,k)=>fin[i]+=hh[k]);const top=Math.max(...fin),sh=fin.map(v=>(top-v)/2);// короткую колонку сдвигаем к середине, чтобы разница была сверху и снизу поровну
+ const fin=hs.slice();best.forEach((i,k)=>fin[i]+=hh[k]);const top=Math.max(...fin),sh=fin.map(()=>0);// все колонки от одной верхней линии: цифры первого ряда на одной высоте
  rqs.forEach((c,k)=>{const i=best[k];c.style.transform='translate('+(pl+i*(cw+gx))+'px,'+(pt+hs[i]+sh[i])+'px)';hs[i]+=hh[k]});
  rl.style.height=(pt+Math.max(...hs)-gy+parseFloat(cs.paddingBottom))+'px';ST&&ST.refresh()}
 layR();document.fonts.ready.then(layR);addEventListener('resize',layR);
