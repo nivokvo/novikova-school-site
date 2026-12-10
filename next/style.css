@@ -852,3 +852,13 @@ footer .fi.out>*{opacity:0;transform:translate3d(0,12px,0);transition-duration:.
 .row .bd .ls b{font:500 clamp(21px,1.75vw,26px)/1.18 'Cormorant Garamond',serif;color:var(--paper)}
 .row .bd .ls span{font:400 clamp(14px,1.02vw,15px)/1.6 'Tenor Sans',sans-serif;letter-spacing:-.005em;color:rgba(241,236,227,.72);margin-top:6px}
 .row .rs p:not(.lb){font:500 clamp(20px,1.7vw,24px)/1.3 'Cormorant Garamond',serif}
+/* [13] окно модуля на компьютере: крупнее и контрастнее (телефон не трогаем) */
+@media(min-width:900px){
+ .row .mb .lb{font-size:14px;letter-spacing:.2em;color:var(--peach)}
+ .row .bd .ls li{padding:20px 0}
+ .row .bd .ls li::before{font-size:26px}
+ .row .bd .ls b{font-size:clamp(26px,2.05vw,32px);line-height:1.15}
+ .row .bd .ls span{font-size:clamp(16px,1.22vw,18px);line-height:1.55;color:rgba(241,236,227,.86);margin-top:8px}
+ .row .rs p:not(.lb){font-size:clamp(24px,1.95vw,29px)}
+ .row .bd .mp{min-height:clamp(460px,40vw,640px)}
+}
