@@ -46,9 +46,12 @@ onS();
 const EASE='cubic-bezier(.16,1,.3,1)';
 const rf=()=>{clearTimeout(rf.t);rf.t=setTimeout(()=>ST&&ST.refresh(),150)};
 function shut(d){const ac=d.querySelector('.ac'),h=ac.offsetHeight;d.classList.add('closing');ac.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:rm?1:460,easing:'cubic-bezier(.65,0,.35,1)'}).onfinish=()=>{d.open=false;d.classList.remove('closing');rf()}}
+// выше нажатого схлопывается сосед: держим нажатую строку на том же месте экрана, иначе она взлетает и потом падает обратно
+const hold=s=>{const t0=s.getBoundingClientRect().top,t1=performance.now();let on=true;const off=()=>{on=false};['wheel','touchstart','keydown'].forEach(e=>addEventListener(e,off,{once:true,passive:true}));
+ const f=()=>{if(!on)return;const dy=s.getBoundingClientRect().top-t0;if(Math.abs(dy)>.5){if(lenis)lenis.scrollTo(scrollY+dy,{immediate:true,force:true});else scrollBy(0,dy)}if(performance.now()-t1<620)requestAnimationFrame(f)};requestAnimationFrame(f)};
 function tog(d){if(d.classList.contains('closing'))return;if(d.open){shut(d);return}
  const s=d.querySelector('summary');
- if(d.dataset.g!=='faq')$$('details.row[data-g="'+d.dataset.g+'"][open]').forEach(o=>{if(o!==d&&!o.classList.contains('closing'))shut(o)});
+ if(d.dataset.g!=='faq')$$('details.row[data-g="'+d.dataset.g+'"][open]').forEach(o=>{if(o!==d&&!o.classList.contains('closing')){shut(o);if(!rm&&(o.compareDocumentPosition(d)&4))hold(s)}});
  d.open=true;const ac=d.querySelector('.ac');ac.animate([{height:'0px',opacity:0},{height:ac.scrollHeight+'px',opacity:1}],{duration:rm?1:520,easing:EASE}).onfinish=()=>{rf();if(s.getBoundingClientRect().top<bar.offsetHeight)go(s)}}
 $$('details.row').forEach(d=>{const s=d.querySelector('summary'),ac=document.createElement('div');ac.className='ac';[...d.children].filter(x=>x!==s).forEach(x=>ac.append(x));d.append(ac);s.addEventListener('click',e=>{e.preventDefault();tog(d)})});
 // фото модулей грузим заранее, пока программа подъезжает: иначе картинка декодируется прямо во время раскрытия и анимация лагает
@@ -98,6 +101,8 @@ if(pg){pg.addEventListener('close',()=>{root.style.overflow='';lenis&&lenis.star
   goal('lead_pdf');window.open('program.pdf','_blank','noopener');pgf.hidden=true;pgok.hidden=false;pgok.focus({preventScroll:true})})}
 /* видео-знакомство и бесплатный фрагмент: пока ролика нет, кнопка честно говорит «скоро» */
 
+/* телефон: снап включён только рядом с финалом (html.fsn), иначе iOS гасит инерцию на всей странице */
+{const f=$('footer');if(f&&'IntersectionObserver'in window)new IntersectionObserver(([e])=>root.classList.toggle('fsn',e.isIntersecting),{rootMargin:'100% 0px 100% 0px'}).observe(f)}
 /* 10.12 Глеб: финал цепляется целиком. Остановился, когда финал виден больше чем на четверть по ходу вниз — доезжаем до конца; по ходу вверх и видно меньше 3/4 — уводим финал из кадра */
 const ftr=$('footer');
 if(ftr&&fine&&!rm){let tm=0,ly=scrollY,dir=1,busy=false;
@@ -215,23 +220,35 @@ if(fine&&!rm){const cu=$('#cur');let x=-200,y=-200,tx2=-200,ty2=-200,on=false,ra
   return{k,X0,dx:X0+b.left+(b.width-s.width*k)/2-s.left,yIn:b.top+b.height*.1-s.top,yOut:b.top+b.height*.03-s.height*k-s.top,cb:s.bottom-b.bottom,D:innerWidth>=900?s.height*k*.42:0}};
  let r=R();const rot=()=>parseFloat(getComputedStyle(q).getPropertyValue('--rot'))||0;
  const closed=()=>{r=R();G.set(E,{x:r.X0,y:0});G.set(fl,{transformPerspective:1400,rotationX:0,zIndex:4});G.set(fo,{visibility:'visible'});G.set(fi,{visibility:'hidden'});
-  G.set(seal,{opacity:1,scale:1,y:0,rotation:0});G.set(slot,{zIndex:2,clipPath:`inset(-300vh -300vw ${r.cb}px -300vw)`});G.set(q,{x:r.dx,y:r.yIn,scale:r.k,rotation:0})};
+  G.set(seal,{opacity:1,scale:1,y:0,rotation:0});G.set(slot,{zIndex:2,clipPath:`inset(-300vh -300vw ${r.cb}px -300vw)`});G.set(q,{x:r.dx,y:r.yIn,scale:r.k,rotation:0,'--lift':0})};
  closed();
  const tl=G.timeline({paused:true});
- // печать сначала поддевается (наклон, приподнята, тень), потом отлетает вверх-вправо
- tl.to(seal,{y:-3,rotation:-9,scale:1.05,duration:.22,ease:'power2.out'})
-   .to(seal,{y:-70,x:'+=46',rotation:-40,opacity:0,duration:.5,ease:'power2.in'})
-   .addLabel('open','-=.08')
-   .to(fl,{rotationX:180,duration:.8,ease:'power3.inOut'},'open')
-   .set(fo,{visibility:'hidden'},'open+=.4').set(fi,{visibility:'visible'},'open+=.4').set(fl,{zIndex:0},'open+=.4')
-   // письмо выходит, конверт чуть опускается навстречу: подъём короче, письмо не налезает на блок выше
-   .to(q,{y:()=>r.yOut+r.D,duration:.9,ease:'power3.out'},'open+=.62')
-   .to(E,{y:()=>r.D,duration:.9,ease:'power3.out'},'open+=.62')
+ // печать поддевается и падает по дуге (вбок ровно, вниз с разгоном), гаснет в конце
+ tl.to(seal,{y:-5,rotation:-12,scale:1.06,duration:.2,ease:'power2.out'})
+   .addLabel('fall')
+   .to(seal,{x:'+=30',rotation:-78,duration:.5,ease:'power1.out'},'fall')
+   .to(seal,{y:()=>box.offsetHeight*.4,duration:.5,ease:'power2.in'},'fall')
+   .to(seal,{opacity:0,duration:.2,ease:'power1.in'},'fall+=.3')
+   .addLabel('open','fall+=.28')
+   // клапан откидывается и чуть отпружинивает
+   .to(fl,{rotationX:180,duration:.72,ease:'power2.inOut'},'open')
+   .set(fo,{visibility:'hidden'},'open+=.36').set(fi,{visibility:'visible'},'open+=.36').set(fl,{zIndex:0},'open+=.36')
+   .to(fl,{rotationX:170,duration:.15,ease:'sine.out'},'open+=.72')
+   .to(fl,{rotationX:180,duration:.24,ease:'sine.inOut'},'open+=.87')
+   // письмо тянут за угол: выходит с лёгким наклоном, конверт опускается навстречу с опозданием
+   .to(q,{y:()=>r.yOut+r.D,duration:.85,ease:'power3.out'},'open+=.5')
+   .to(q,{rotation:-1.6,duration:.85,ease:'sine.out'},'open+=.5')
+   .to(E,{y:()=>r.D,duration:.85,ease:'power2.out'},'open+=.57')
    .set(slot,{zIndex:6,clipPath:'none'})
-   .addLabel('lay','-=.04')
-   .to(q,{x:0,y:0,scale:1,rotation:rot,duration:1,ease:'power3.inOut'},'lay')
-   .to(E,{x:0,y:0,duration:1,ease:'power3.inOut'},'lay')
-   .eventCallback('onComplete',()=>{G.set(q,{clearProps:'transform'});G.set(E.slice(0,2).concat(seal),{clearProps:'transform'})});
+   .addLabel('lay','-=.12')
+   // ложится по дуге: сначала вбок, потом вниз; в полёте приподнято (тень, масштаб), поворот с перелётом
+   .to(q,{x:0,duration:.9,ease:'power2.inOut'},'lay')
+   .to(q,{y:0,duration:.8,ease:'power2.inOut'},'lay+=.16')
+   .to(q,{scale:1.03,'--lift':1,duration:.5,ease:'power2.out'},'lay')
+   .to(q,{scale:1,'--lift':0,duration:.42,ease:'power2.in'},'lay+=.56')
+   .to(q,{rotation:rot,duration:1.05,ease:'back.out(2.2)'},'lay+=.1')
+   .to(E,{x:0,y:0,duration:.95,ease:'power2.inOut'},'lay+=.07')
+   .eventCallback('onComplete',()=>{G.set(q,{clearProps:'transform'});q.style.removeProperty('--lift');G.set(E.slice(0,2).concat(seal),{clearProps:'transform'})});
  window.__envTL=tl;ST.create({trigger:box,start:'top 80%',once:true,onEnter:()=>tl.play()});
  // размер окна поменялся до старта: пересчитать закрытое положение
  addEventListener('resize',()=>{if(!tl.isActive()&&tl.progress()===0)closed()});

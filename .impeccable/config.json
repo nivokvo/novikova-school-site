@@ -1,0 +1,24 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "/Users/macbook/research/novikova-school/site/index.html"
+        ],
+        "createdAt": "2026-12-08T12:13:54.525Z",
+        "reason": "orchestrator: #lbi is the lightbox <img>, src set by app.js on open; not a broken image"
+      }
+    ]
+  },
+  "hook": {
+    "enabled": false,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  }
+}

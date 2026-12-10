@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-08T12:11:30.850Z",
+        "reason": "ns-fix agent: hero #arch crossfade slideshow, non-active frames are opacity 0 by design and fade in by app.js every 4.6s"
+      }
+    ]
+  }
+}

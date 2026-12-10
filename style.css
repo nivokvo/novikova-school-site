@@ -145,6 +145,7 @@ p{text-wrap:pretty}
 .env-seal{position:absolute!important;inset:57% auto auto 50%!important;width:14%!important;height:auto!important;aspect-ratio:1;translate:-50% -50%;z-index:5;opacity:0;filter:drop-shadow(0 3px 3px rgba(60,15,8,.35));will-change:transform,opacity}
 .env-slot{position:relative;z-index:6;width:78%;order:1}
 .ab-q{position:relative;transform-origin:0 0;text-align:center;font-size:clamp(23px,2.1vw,30px);line-height:1.42;margin:0;padding:clamp(44px,5vw,64px) clamp(24px,3.6vw,52px) clamp(36px,4vw,52px);text-wrap:balance;-webkit-text-stroke:.4px currentColor;background:linear-gradient(rgba(250,246,238,.5),rgba(250,246,238,.5)),url(img/grain2.png) #f7f1e6;border-radius:2px;box-shadow:0 1px 2px rgba(60,40,20,.18),0 18px 40px -12px rgba(60,40,20,.24);--rot:-2.5deg;transform:rotate(var(--rot));will-change:transform}
+.ab-q::before{content:"";position:absolute;inset:0;border-radius:2px;box-shadow:0 30px 56px -14px rgba(60,40,20,.36);opacity:var(--lift,0);pointer-events:none}
 .ab-q::after{content:"Таня";display:block;margin-top:14px;text-align:right;font-size:1.05em;line-height:1;color:#4a2e2a;-webkit-text-stroke:.3px currentColor}
 @media(min-width:900px){
  .env{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.84fr);align-items:center;max-width:900px}
@@ -186,21 +187,23 @@ p{text-wrap:pretty}
 .pr .top .ld{font:400 clamp(25px,2.4vw,31px)/1.15 var(--serif);letter-spacing:-.01em;color:var(--ink);margin-bottom:12px;text-wrap:balance}
 .pdf{margin-top:24px}
 /* программа и вопросы: каждый модуль и вопрос на своём листе, открытый темнеет */
-.rows{display:grid;gap:8px}
+.rows{display:grid;gap:8px;overflow-anchor:none}
 .row{background:var(--paper);border-radius:20px;box-shadow:0 0 0 1px rgba(28,26,22,.07);transition:background .45s var(--ease),color .45s var(--ease)}
-.row[open]{background:var(--ink);color:var(--paper);box-shadow:none}
+.row[open]:not(.closing){background:var(--ink);color:var(--paper);box-shadow:none}
+/* закрывающаяся светлеет ровно, конец за ~40 мс до конца открытия соседней (520 мс) */
+.row.closing{transition:background .48s cubic-bezier(.45,0,.55,1),color .48s cubic-bezier(.45,0,.55,1)}
 .row summary{list-style:none;display:flex;align-items:center;gap:16px;padding:clamp(16px,2vw,24px) clamp(16px,2.4vw,32px);cursor:pointer;min-height:72px}
 .row summary::-webkit-details-marker{display:none}
 .row summary::after{content:"+";margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:300 24px/1 var(--sans);box-shadow:inset 0 0 0 1px rgba(28,26,22,.22);transition:transform .45s var(--ease),background .3s,color .3s,box-shadow .3s}
-.row[open] summary::after{transform:rotate(45deg);background:var(--peach);color:var(--ink);box-shadow:none}.row.closing summary::after{transform:none}
-@media(hover:hover){.row:not([open]):hover{background:#f8f4ed}.row:not([open]) summary:hover::after{background:var(--ink);color:var(--paper);box-shadow:none}}
+.row[open]:not(.closing) summary::after{transform:rotate(45deg);background:var(--peach);color:var(--ink);box-shadow:none}.row.closing summary::after{transform:none}
+@media(hover:hover){.row:is(:not([open]),.closing):hover{background:#f8f4ed}.row:is(:not([open]),.closing) summary:hover::after{background:var(--ink);color:var(--paper);box-shadow:none}}
 .row .n{grid-area:n;align-self:center;font:400 clamp(34px,4vw,50px)/1 var(--hand);-webkit-text-stroke:.4px currentColor;color:var(--red);transition:color .45s}
 .row .t{grid-area:t;font:400 clamp(21px,2.6vw,34px)/1.12 var(--serif);letter-spacing:-.01em}
 .row .c{grid-area:c;margin-top:2px;font:italic 400 clamp(16px,1.35vw,19px)/1.2 var(--serif);letter-spacing:.01em;color:var(--ink2);white-space:nowrap;transition:color .45s}
 .row summary:has(.n){display:grid;grid-template-columns:clamp(34px,5vw,64px) 1fr 40px;grid-template-areas:"n t x" "n c x";gap:0 clamp(12px,2vw,24px);align-content:center}
 .row summary:has(.n) .t{align-self:end}.row summary:has(.n) .c{align-self:start}
 .row summary:has(.n)::after{grid-area:x;margin:0}
-.row[open] .n{color:var(--peach)}.row[open] .c{color:rgba(241,236,227,.6)}
+.row[open]:not(.closing) .n{color:var(--peach)}.row[open]:not(.closing) .c{color:rgba(241,236,227,.6)}
 .row p{padding:0 clamp(16px,2.4vw,32px) 24px;max-width:66ch;color:rgba(241,236,227,.82)}
 .row p+p{margin-top:-10px}
 .ac{overflow:hidden}
@@ -359,8 +362,8 @@ details::details-content{block-size:auto;transition:none}
 /* faq */
 .fq .grid{display:grid;gap:clamp(20px,3vw,40px)}
 .fq h2{margin:0}
-.fq .row:not([open]){background:#f8f4ed}
-@media(hover:hover){.fq .row:not([open]):hover{background:#fcfaf6}}
+.fq .row:is(:not([open]),.closing){background:#f8f4ed}
+@media(hover:hover){.fq .row:is(:not([open]),.closing):hover{background:#fcfaf6}}
 .fq .row .t{font:500 clamp(17px,1.8vw,22px)/1.3 var(--sans);letter-spacing:0}
 /* footer */
 footer{position:relative;color:#fff;overflow:clip;isolation:isolate;padding:clamp(90px,13vw,180px) 0 calc(28px + env(safe-area-inset-bottom));background:#16130f}
@@ -508,12 +511,12 @@ footer h2 .fw{display:block;margin-top:.28em;font:400 min(max(.56em,40px),8.4vw)
 .res-l .rn{font-size:clamp(30px,3vw,42px);line-height:1}
 .res-l p{font:400 clamp(21px,2vw,28px)/1.2 var(--serif);letter-spacing:-.01em;color:var(--ink)}
 /* 10.12 Таня: у модуля строка «Результат» как в таблице: модуль слева, итог справа */
-.pr .row .r{grid-area:r;display:block;margin-top:6px;font-size:15px;line-height:1.45;color:var(--ink2);max-width:52ch}
+.pr .row .r{transition:color .45s var(--ease),border-color .45s var(--ease);grid-area:r;display:block;margin-top:6px;font-size:15px;line-height:1.45;color:var(--ink2);max-width:52ch}
 .pr .row .r em{font-style:normal;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-right:10px}
 .row summary:has(.r){grid-template-areas:"n t x" "n c x" "n r x"}
 @media(min-width:1000px){.row summary:has(.r){grid-template-columns:clamp(34px,5vw,64px) minmax(0,1.15fr) minmax(0,1fr) 40px;grid-template-areas:"n t r x" "n c r x"}.pr .row .r{align-self:center;margin:0;padding-left:24px;border-left:1px solid var(--line)}.pr .row .r em{display:block;margin:0 0 4px}}
-.pr .row[open] .r{color:rgba(241,236,227,.82);border-color:rgba(241,236,227,.16)}
-.pr .row[open] .r em{color:var(--peach)}
+.pr .row[open]:not(.closing) .r{color:rgba(241,236,227,.82);border-color:rgba(241,236,227,.16)}
+.pr .row[open]:not(.closing) .r em{color:var(--peach)}
 /* 10.12 Таня: кнопка бесплатного фрагмента в «Как проходит» */
 .how-top .btn{justify-self:start}
 @media(min-width:760px){.how-top .btn{justify-self:end}}
@@ -771,6 +774,6 @@ footer>.wrap{justify-content:flex-start}footer>.wrap>h2{margin-top:auto}footer .
 /* 10.12 Глеб: на телефоне финал = ровно один экран (фото+текст+кнопка), ниже юр. блок; экран цепляется снапом */
 @media(max-width:899px){footer{min-height:0}footer>.wrap{flex:none}footer .bgp{height:clamp(200px,calc(100svh - var(--hdh) - var(--ft,440px)),100vw)}footer .cta{margin-bottom:24px}}
 @media(max-width:899px) and (max-height:720px){footer h2{font-size:clamp(26px,7.4vw,34px)}footer .fl{font-size:17px;margin-top:10px}footer .cta{margin-top:16px}}
-@media(hover:none) and (pointer:coarse){html{scroll-snap-type:y proximity;scroll-padding-top:0}[id]{scroll-margin-top:84px}footer{scroll-snap-align:start;scroll-margin-top:0}footer .fi{scroll-snap-align:end}}
+@media(hover:none) and (pointer:coarse){html.fsn{scroll-snap-type:y proximity;scroll-padding-top:0}[id]{scroll-margin-top:84px}footer{scroll-snap-align:start;scroll-margin-top:0}footer .fi{scroll-snap-align:end}}
 @media(max-width:899px){footer .bgp{height:clamp(200px,calc(100svh - var(--hdh) - var(--ft,440px)),140vw)}}
 @media(max-width:899px){footer{padding-bottom:0}footer .fi{padding-bottom:calc(14px + env(safe-area-inset-bottom))}}
