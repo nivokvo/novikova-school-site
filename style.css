@@ -783,6 +783,7 @@ footer .fi.fz{height:0;padding-top:0;padding-bottom:0;border-top-color:transpare
 footer .fi>*{transition:opacity .3s cubic-bezier(.16,1,.3,1),transform .3s cubic-bezier(.16,1,.3,1)}
 footer .fi.in>*{animation:fiIn .6s cubic-bezier(.16,1,.3,1) both}
 footer .fi.in>:nth-child(2){animation-delay:.06s}footer .fi.in>:nth-child(3){animation-delay:.12s}
+footer .fi{transition:border-color .3s}footer .fi.out{border-top-color:transparent}
 footer .fi.out>*{opacity:0;transform:translate3d(0,12px,0);transition-duration:.22s;transition-timing-function:ease-in}
 @keyframes fiIn{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){footer .fi.in>*{animation:fiFade .3s both}footer .fi.out>*{transform:none}}
