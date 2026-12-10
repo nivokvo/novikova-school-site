@@ -111,7 +111,7 @@ $$('[data-video]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.
 
 /* кому подойдёт: вкладки с фото, сами листаются по полоске */
 const aud=$('#aud');
-if(aud){const cs=$$('.ac',aud),bs=cs.map(c=>$('.ah',c));let ai=0,vis=false,hov=false,ht;
+if(aud){const cs=$$('.apn',aud),bs=cs.map(c=>$('.ah',c));let ai=0,vis=false,hov=false,ht;
  const st=()=>aud.classList.toggle('paused',!vis||hov);
  const sel=(i,focus)=>{ai=(i+cs.length)%cs.length;cs.forEach((c,k)=>{const on=k===ai;c.classList.toggle('on',on);bs[k].setAttribute('aria-expanded',on)});if(focus)bs[ai].focus({preventScroll:true})};
  cs.forEach((c,k)=>{c.addEventListener('click',()=>sel(k));if(fine)c.addEventListener('pointerenter',()=>{clearTimeout(ht);ht=setTimeout(()=>sel(k),160)})});
@@ -242,3 +242,5 @@ if(fine&&!rm){const cu=$('#cur');let x=-200,y=-200,tx2=-200,ty2=-200,on=false,ra
 (()=>{const tr=document.querySelector('.tr');if(!tr)return;const cs=[...tr.querySelectorAll('.tf')];
  const f=()=>{tr.style.setProperty('--gm',['linear-gradient(#000 0 0)'].concat(cs.map(c=>'linear-gradient(#000 0 0) '+c.offsetLeft+'px '+c.offsetTop+'px/'+c.offsetWidth+'px '+c.offsetHeight+'px no-repeat')).join(','))};
  f();addEventListener('load',f);document.fonts.ready.then(f);new ResizeObserver(f).observe(tr)})();
+// 10.12: на телефоне высота фото в финале = экран минус текст с кнопкой, чтобы финал вставал ровно в один экран
+{const f=document.querySelector('footer'),fb=f&&f.querySelector('.bgp'),fc=f&&f.querySelector('.cta');if(fb&&fc){let lw=0;const fit=()=>{if(innerWidth>=900){f.style.removeProperty('--ft');return}f.style.setProperty('--ft',Math.ceil(fc.getBoundingClientRect().bottom+24-fb.getBoundingClientRect().bottom)+'px')};fit();addEventListener('load',fit);document.fonts&&document.fonts.ready.then(fit);addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;fit()}})}}

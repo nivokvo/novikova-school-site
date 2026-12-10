@@ -676,37 +676,37 @@ section{padding-block:clamp(52px,6vw,96px)}
 @media(max-width:899px){footer .bgp img{opacity:.34;filter:saturate(.8)}}
 /* 11.12 [30] «Для вас, если»: четыре фотопанели, активная раскрывается */
 .aud{display:flex;flex-direction:column;gap:8px}
-.ac{position:relative;flex:none;height:84px;overflow:hidden;border-radius:18px;background:#17130f;color:#f6f1ea;cursor:pointer;transition:height .8s var(--ease),flex-grow .9s var(--ease);isolation:isolate}
-.ac.on{height:min(124vw,500px);cursor:auto}
-.ac>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:grayscale(1) brightness(.5);transform:scale(1.08);transition:filter .9s var(--ease),transform 1.6s var(--ease)}
-.ac.on>img{filter:none;transform:none}
-.ac::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(12,10,8,.05) 30%,rgba(12,10,8,.86));pointer-events:none}
+.apn{position:relative;flex:none;height:84px;overflow:hidden;border-radius:18px;background:#17130f;color:#f6f1ea;cursor:pointer;transition:height .8s var(--ease),flex-grow .9s var(--ease);isolation:isolate}
+.apn.on{height:min(124vw,500px);cursor:auto}
+.apn>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:grayscale(1) brightness(.5);transform:scale(1.08);transition:filter .9s var(--ease),transform 1.6s var(--ease)}
+.apn.on>img{filter:none;transform:none}
+.apn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(12,10,8,.05) 30%,rgba(12,10,8,.86));pointer-events:none}
 .ah{position:absolute;inset:0;display:flex;align-items:flex-end;gap:16px;padding:18px 20px;text-align:left;color:inherit;font:inherit;cursor:inherit}
 .ah .an{flex:none;width:34px;text-align:center;font:400 40px/.9 var(--hand);color:#ee9d89;-webkit-text-stroke:.3px currentColor}
 .ah .ab{display:grid;grid-template-rows:auto 0fr;min-width:0;transition:grid-template-rows .8s var(--ease)}
-.ac.on .ab{grid-template-rows:auto 1fr}
+.apn.on .ab{grid-template-rows:auto 1fr}
 .ah .at{font:400 22px/1.1 var(--serif);letter-spacing:-.01em;text-wrap:balance}
-.ac.on .at{font-size:clamp(30px,3.4vw,46px);line-height:1}
+.apn.on .at{font-size:clamp(30px,3.4vw,46px);line-height:1}
 .ah .ad{overflow:hidden;min-height:0}
 .ah .ad span{display:block;padding-top:12px;max-width:40ch;font:400 16px/1.5 var(--sans);color:rgba(246,241,234,.9);opacity:0;transform:translateY(10px);transition:opacity .5s,transform .7s var(--ease)}
-.ac.on .ad span{opacity:1;transform:none;transition-delay:.3s}
-.ac .prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:#e5493b;transform:scaleX(0);transform-origin:left;pointer-events:none}
-.ac.on .prog{animation:fillx 6s linear forwards}
-.aud.paused .ac.on .prog{animation-play-state:paused}
+.apn.on .ad span{opacity:1;transform:none;transition-delay:.3s}
+.apn .prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:#e5493b;transform:scaleX(0);transform-origin:left;pointer-events:none}
+.apn.on .prog{animation:fillx 6s linear forwards}
+.aud.paused .apn.on .prog{animation-play-state:paused}
 @keyframes fillx{to{transform:scaleX(1)}}
 .ah:focus-visible{outline:2px solid #ee9d89;outline-offset:-6px;border-radius:18px}
 @media(min-width:900px){
  .aud{flex-direction:row;gap:10px;height:clamp(430px,calc(100svh - var(--hdh) - 170px),620px)}
- .ac,.ac.on{height:auto;flex:1 1 0;min-width:0}
- .ac.on{flex-grow:3.4}
+ .apn,.apn.on{height:auto;flex:1 1 0;min-width:0}
+ .apn.on{flex-grow:3.4}
  .ah{flex-direction:column;align-items:flex-start;justify-content:space-between;padding:22px 22px 26px}
  .ah .an{width:auto;font-size:52px}
- .ac:not(.on) .at{writing-mode:vertical-rl;transform:rotate(180deg);font-size:21px;max-height:100%}
- .ac.on .at{animation:atIn .7s .15s var(--ease) both}
- .ac:not(.on):hover>img{filter:grayscale(.6) brightness(.62)}
+ .apn:not(.on) .at{writing-mode:vertical-rl;transform:rotate(180deg);font-size:21px;max-height:100%}
+ .apn.on .at{animation:atIn .7s .15s var(--ease) both}
+ .apn:not(.on):hover>img{filter:grayscale(.6) brightness(.62)}
 }
 @keyframes atIn{from{opacity:0;transform:translateY(12px)}}
-@media(prefers-reduced-motion:reduce){.ac,.ac>img,.ah .ab,.ah .ad span{transition:none}.ac.on .prog{animation:none}}
+@media(prefers-reduced-motion:reduce){.apn,.apn>img,.ah .ab,.ah .ad span{transition:none}.apn.on .prog{animation:none}}
 /* 11.12 [33] цифры «О Тане»: крайние прижаты к краям линии, поля равные */
 @media(min-width:900px){.stats.ab-s{display:flex;justify-content:space-between;gap:32px}.stats.ab-s>*{flex:0 1 auto}}
 /* 11.12 [29] номер модуля по центру между краем карточки и названием (рукописная цифра с наклоном: поле слева меньше зазора) */
@@ -724,8 +724,8 @@ footer .bgp img{object-position:56% 30%}
 }
 .who{background:none}
 .rvs h2 i{display:block;padding-left:.35em}
-.ac::after{background:linear-gradient(180deg,rgba(12,10,8,.5),rgba(12,10,8,0) 26%,rgba(12,10,8,.05) 45%,rgba(12,10,8,.88))}
-@media(min-width:900px){.ah .ab{min-height:0;max-height:calc(100% - 70px)}.ac:not(.on) .at{font-size:19px;line-height:1.15}}
+.apn::after{background:linear-gradient(180deg,rgba(12,10,8,.5),rgba(12,10,8,0) 26%,rgba(12,10,8,.05) 45%,rgba(12,10,8,.88))}
+@media(min-width:900px){.ah .ab{min-height:0;max-height:calc(100% - 70px)}.apn:not(.on) .at{font-size:19px;line-height:1.15}}
 .rq-top{display:grid;justify-items:start;align-content:end;gap:6px;min-height:0}
 footer .fl{max-width:34ch}
 .row summary:has(.n){padding-left:clamp(14px,2vw,28px);column-gap:clamp(14px,2vw,28px)}
@@ -738,7 +738,7 @@ footer>.wrap{justify-content:flex-start}footer>.wrap>h2{margin-top:auto}footer .
 .row summary:has(.n) .n{translate:var(--nx,0) 0}
 @media(min-width:900px){.aud{height:clamp(360px,calc(100svh - var(--hdh) - 130px),620px)}}
 .ah .an{text-shadow:0 1px 14px rgba(12,10,8,.55)}
-.ac::after{background:linear-gradient(180deg,rgba(12,10,8,.62),rgba(12,10,8,0) 28%,rgba(12,10,8,.05) 45%,rgba(12,10,8,.88))}
+.apn::after{background:linear-gradient(180deg,rgba(12,10,8,.62),rgba(12,10,8,0) 28%,rgba(12,10,8,.05) 45%,rgba(12,10,8,.88))}
 @media(min-width:900px){.who h2{margin-bottom:28px}}
 @media(min-width:900px){.aud{height:clamp(360px,calc(100svh - var(--hdh) - 152px),620px)}}
 .film{padding-inline:calc(max(0px,(100% - var(--max))/2) + var(--pad));scroll-padding-inline:calc(max(0px,(100% - var(--max))/2) + var(--pad))}
@@ -750,8 +750,8 @@ footer>.wrap{justify-content:flex-start}footer>.wrap>h2{margin-top:auto}footer .
 @media(max-width:599px){.ab-g{grid-template-columns:minmax(0,1fr)}.ab-g>*{min-width:0}}
 @media(max-width:350px){.ab-h .sig{font-size:1.02em}}
 #program{overflow-x:clip}
-.ac>img{filter:grayscale(.55) brightness(.6)}
-.ac.on>img{filter:none}
+.apn>img{filter:grayscale(.55) brightness(.6)}
+.apn.on>img{filter:none}
 .ah .at,.ah .ad span{text-shadow:0 1px 14px rgba(12,10,8,.55)}
 @media(max-width:759px){.fi a{padding:10px 0}}
 @media(max-width:899px){footer{padding-top:var(--hdh)}footer::before{display:none}footer .bgp{position:relative;inset:auto;flex:none;height:min(64vw,460px);margin-bottom:-28px;z-index:0}footer .bgp img{opacity:1;object-position:58% 32%}footer .bgp::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#16130f 0,rgba(22,19,15,0) 42%)}footer>.wrap{position:relative;z-index:1}}
@@ -759,12 +759,18 @@ footer>.wrap{justify-content:flex-start}footer>.wrap>h2{margin-top:auto}footer .
 @media(min-width:760px){.vd-t b{font-size:clamp(34px,4.6vw,72px);line-height:.95}.vd-t .vd-s{font-size:15px}.vd-t{gap:12px}}
 @media(min-width:760px){.vd-f{max-height:calc(100svh - var(--hdh) - 48px)}}
 /* судьи ×2: вертикальные подписи читать трудно → подписи горизонтально, свёрнутые панели шире */
-@media(min-width:900px){.ac.on{flex-grow:2.4}.ah{padding:20px 18px 24px}.ac:not(.on) .at{writing-mode:horizontal-tb;transform:none;font-size:17px;line-height:1.15;text-wrap:balance}}
-@media(min-width:1200px){.ac:not(.on) .at{font-size:20px}}
-@media(min-width:1200px){.ac:not(.on) .at{font-size:22px}}
+@media(min-width:900px){.apn.on{flex-grow:2.4}.ah{padding:20px 18px 24px}.apn:not(.on) .at{writing-mode:horizontal-tb;transform:none;font-size:17px;line-height:1.15;text-wrap:balance}}
+@media(min-width:1200px){.apn:not(.on) .at{font-size:20px}}
+@media(min-width:1200px){.apn:not(.on) .at{font-size:22px}}
 /* финал: вертикальный кадр Тани (GFX100, 1-10-.jpg) справа во всю высоту, чёткий край */
 @media(min-width:900px){footer .bgp{inset:0 0 0 auto;left:auto;width:44%}footer .bgp::after{display:none}footer .bgp img{opacity:1;filter:none;object-position:50% 64%}footer h2,footer .fl,footer .fi{max-width:calc(56vw - var(--pad) - 48px)}}
 @media(min-width:1440px){footer h2,footer .fl,footer .fi{max-width:calc(56vw - (100vw - var(--max))/2 - var(--pad) - 48px)}}
 @media(max-width:899px){footer .bgp{height:min(100vw,620px)}footer .bgp img{object-position:50% 80%}}
 @media(max-width:899px){footer .bgp{margin-bottom:-8px}footer .bgp img{object-position:50% 74%;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}}
 @media(min-width:900px) and (max-height:700px){footer{padding-top:calc(var(--hdh) + 10px)}footer h2{font-size:clamp(28px,min(4.2vw,calc((100svh - 330px)/5.2)),60px)}footer .fl{margin-top:10px;font-size:17px}footer .cta{margin:14px 0 16px}footer .btn.xl{min-height:50px;font-size:19px}footer .fi{padding-top:8px;line-height:1.35}}
+/* 10.12 Глеб: на телефоне финал = ровно один экран (фото+текст+кнопка), ниже юр. блок; экран цепляется снапом */
+@media(max-width:899px){footer{min-height:0}footer>.wrap{flex:none}footer .bgp{height:clamp(200px,calc(100svh - var(--hdh) - var(--ft,440px)),100vw)}footer .cta{margin-bottom:24px}}
+@media(max-width:899px) and (max-height:720px){footer h2{font-size:clamp(26px,7.4vw,34px)}footer .fl{font-size:17px;margin-top:10px}footer .cta{margin-top:16px}}
+@media(hover:none) and (pointer:coarse){html{scroll-snap-type:y proximity;scroll-padding-top:0}[id]{scroll-margin-top:84px}footer{scroll-snap-align:start;scroll-margin-top:0}footer .fi{scroll-snap-align:end}}
+@media(max-width:899px){footer .bgp{height:clamp(200px,calc(100svh - var(--hdh) - var(--ft,440px)),140vw)}}
+@media(max-width:899px){footer{padding-bottom:0}footer .fi{padding-bottom:calc(14px + env(safe-area-inset-bottom))}}
